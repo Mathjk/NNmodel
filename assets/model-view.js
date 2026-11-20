@@ -264,9 +264,10 @@ const roleText=(heading,value)=>value?'<p><span class="rx-aside text-small text-
 
 function sliceDims(text){
  const part=String(text).split(/→|⟶/).at(-1);
- const axis="(?:[1-9][0-9]*|[NMBCTEFK][₀-₉]*)";
+ const axis="(?:[1-9][0-9]*|[NMBCTEFK][₀-₉]*|\\(\\s*2\\s*ℓ\\s*\\+\\s*1\\s*\\))";
  const hit=part.match(new RegExp("(?<![0-9A-Za-z])"+axis+"(?:\\s*×\\s*"+axis+"){1,5}(?![0-9A-Za-z])","u"));
- return hit?hit[0].split("×").map(s=>{const v=s.trim();return /^\d+$/.test(v)?Number(v):v;}):[];
+ if(!hit || /×\s*$/u.test(part.slice(0,hit.index)) || /^\s*×/u.test(part.slice(hit.index+hit[0].length)))return [];
+ return hit[0].split("×").map(s=>{const v=s.replace(/\s+/g,"");return /^\d+$/.test(v)?Number(v):v;});
 }
 function sliceButton(step,j){
  const dims=sliceDims(step.shape);
@@ -437,8 +438,9 @@ function renderIndex(){
  if(key===matrixKey)return;
  matrixKey=key;
  const axis=ds.map((_,i)=>"轴 "+(i+1));
+ const hasDegree=ds.includes("(2ℓ+1)");
  if(ds.length===2){axis[0]="行";axis[1]="列";}
- if(ds.length===3){axis[0]="组";axis[1]="组内行";axis[2]="列";}
+ if(ds.length===3&&!hasDegree){axis[0]="组";axis[1]="组内行";axis[2]="列";}
  const saved=String(ui.coords||"").split(",");
  const v=ds.map((d,i)=>typeof d==="string"?(saved[i]===d?d:1):(Number.isInteger(+saved[i])&&+saved[i]>=1&&+saved[i]<=d?+saved[i]:1));
  const inputs=ds.map((d,i)=>typeof d==="string"
@@ -451,6 +453,7 @@ function renderIndex(){
   '<div><div class="slice-inputs">'+inputs+'</div><div class="slice-array"></div><p class="slice-caption" aria-live="polite"></p></div></div>';
  const entry=coords=>'<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>T</mi><mrow>'+coords.map(n=>{
    if(typeof n==="number")return '<mn>'+n+'</mn>';
+   if(n==="(2ℓ+1)")return '<mrow><mn>2</mn><mi>ℓ</mi><mo>+</mo><mn>1</mn></mrow>';
    const digits=Array.from(n.slice(1)).map(c=>"₀₁₂₃₄₅₆₇₈₉".indexOf(c)).join("");
    return digits?'<msub><mi>'+esc(n[0])+'</mi><mn>'+digits+'</mn></msub>':'<mi>'+esc(n)+'</mi>';
  }).join('<mo>,</mo>')+'</mrow></msub></math>';
@@ -466,7 +469,8 @@ function renderIndex(){
     return '<td'+(i===v[y]&&j===v[x]?' class="slice-picked"':'')+'>'+t+'</td>';
   }).join("")+'</tr>').join("");
   matrixSection.querySelector(".slice-array").innerHTML='<div class="slice-brackets"><table aria-label="矩阵中的选定元素和边界下标"><tbody>'+body+'</tbody></table></div>';
-  matrixSection.querySelector(".slice-caption").innerHTML='当前选中 '+entry(v)+'。'+(ds.length>2?'固定前 '+(ds.length-2)+' 个索引，显示最后两轴。':'')+'T 代表本步张量，下标从 1 起计。'+(ds.some(d=>typeof d==="string")?'符号轴的长度由本次样本决定。这里可查看首项或末项，长度为 1 时两项重合。':'');
+  const symbolic = ds.some(d=>typeof d==="string") ? (hasDegree?'分量轴的长度由阶数 ℓ 决定。当 ℓ 为 0、1、2、3 时，长度依次为 1、3、5、7。':'符号轴的长度由本次样本决定。')+'这里可查看首项或末项，长度为 1 时两项重合。' : '';
+  matrixSection.querySelector(".slice-caption").innerHTML='当前选中 '+entry(v)+'。'+(ds.length>2?'固定前 '+(ds.length-2)+' 个索引，显示最后两轴。':'')+'T 代表本步张量，下标从 1 起计。'+symbolic;
   ui.coords=v.join(",");
  }
  matrixSection.querySelectorAll("[data-symbolic-axis]").forEach(select=>{

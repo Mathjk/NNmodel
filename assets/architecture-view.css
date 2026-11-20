@@ -36,7 +36,7 @@
   background-repeat:no-repeat;
   padding-inline-end:1.55rem
 }
-.ar-sr,.ar-mathml {
+.ar-sr,.ar-mathml,.ar-symbol-native {
   position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
   overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important
 }
@@ -70,6 +70,11 @@
 .ar-map-scroll .map-edge[data-ar-link]:focus-visible>.map-wire,
 .ar-map-scroll .map-edge.ar-active-edge>.map-wire{stroke:var(--ar-focus)!important;stroke-width:3.5px}
 .ar-minimap{display:none}
+.ar-map-wide .ar-minimap{
+  display:flex;align-items:center;border-bottom:1px solid var(--ar-rule);gap:.5rem;padding:.22rem .45rem
+}
+.ar-map-wide .ar-minimap span{font-size:.82rem;color:var(--ar-muted);white-space:nowrap}
+.ar-map-wide .ar-minimap>svg{width:auto;max-width:calc(100% - 5rem);height:3.55rem;margin:auto}
 .ar-legend {font-size:.88rem;gap:.38rem 1.1rem;margin:.5rem .1rem;color:var(--ar-muted)}
 .ar-legend span{display:inline-flex;gap:.42rem;align-items:center}
 .ar-legend i{width:1.45rem;border-top:2px solid var(--ar-data)}
@@ -104,13 +109,19 @@
 .ar-workbench .ar-output{margin:.55rem 0 .15rem}
 .ar-output strong{color:var(--ar-data)}
 .ar-dim{font-weight:620;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ar-symbol {white-space:nowrap}
+.ar-symbol-print {font-family:"Atlas STIX Math","Cambria Math",Georgia,serif}
+.ar-symbol-print var{font-style:italic}
+.ar-symbol-print sub,.ar-symbol-print sup{font-size:.76em;line-height:0}
 .ar-notes {color:var(--ar-muted);font-size:.92rem;overflow-wrap:anywhere}
 .ar-workbench .ar-weights{margin:.06rem 0 .1rem;overflow-wrap:anywhere}
 .ar-workbench .ar-field-label{font-size:.85rem;color:var(--ar-muted);font-weight:650;margin:.28rem 0 .18rem}
 .ar-equation {
   overflow-x:auto;max-width:100%;min-width:0;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom;
-  position:relative;padding:.25rem 0 .4rem;scrollbar-width:thin
+  position:relative;padding:.35rem 0 .5rem;scrollbar-width:thin;font-size:1.15em;line-height:1.35
 }
+.ar-equation-primary{font-size:1.375em}
+.ar-equation:focus-visible{outline:2px solid var(--ar-focus);outline-offset:-2px}
 .ar-ink {display:flex;flex-wrap:wrap;align-items:center;gap:.18em .12em;min-height:1.15em}
 .ar-ink>svg {flex:none;display:block;height:auto;max-width:none;overflow:visible}
 main[data-atlas-math-preference="native"] .ar-equation .ar-mathml {
@@ -118,9 +129,15 @@ main[data-atlas-math-preference="native"] .ar-equation .ar-mathml {
   overflow:visible!important;clip-path:none!important
 }
 main[data-atlas-math-preference="native"] .ar-equation .ar-mathml math{
-  max-width:none;font-family:"Atlas STIX Math","Cambria Math",math
+  max-width:none;font-family:"Atlas STIX Math","Cambria Math",math;font-size:inherit;math-style:normal
 }
 main[data-atlas-math-preference="native"] .ar-ink{display:none}
+main[data-atlas-math-preference="native"] .ar-symbol-native{
+  display:inline;position:static!important;width:auto!important;height:auto!important;
+  margin:0!important;overflow:visible!important;clip-path:none!important;
+  color:inherit;font-family:"Atlas STIX Math","Cambria Math",math
+}
+main[data-atlas-math-preference="native"] .ar-symbol-print{display:none}
 .ar-computations{margin:1.6rem 0 1rem}
 .ar-ops{border-top:2px solid var(--ar-ink)}
 .ar-op {min-width:0;padding:1.15rem 0;border-bottom:1px solid var(--ar-rule)}

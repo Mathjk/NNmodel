@@ -15,10 +15,49 @@
     })[char]);
   }
 
+  const lowerScripts = new Map(Array.from("₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ",(c,i) => [c,"0123456789+−=()aehijklmnoprstuvx"[i]]));
+  const upperScripts = new Map(Array.from("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ᵀ′″",(c,i) => [c,"0123456789+−=()T′″"[i]]));
+  const scriptSuffix = "in|out|self|neigh|prev|eta|[A-Za-zΑ-Ωα-ωℓ]|[0-9]+";
+  const letter = "[A-Za-zΑ-Ωα-ωϑϕϵℓ][\\u0300-\\u036f]*";
+  const scriptChars = [...lowerScripts.keys(),...upperScripts.keys()].join("");
+  const symbols = new RegExp("(" + letter + ")(?:_("+scriptSuffix+")(?![A-Za-z0-9_])|(["+scriptChars+"]+)|([η]))","gu");
+
+  function scriptMarkup(value) {
+    return Array.from(value.matchAll(/[0-9]+|[+−=()′″]|[^0-9+−=()′″]+/gu), ([token]) => {
+      const tag = /^[0-9]+$/.test(token) ? "mn" : /^[+−=()′″]$/.test(token) ? "mo" : "mi";
+      return "<"+tag+">"+escape(token)+"</"+tag+">";
+    }).join("");
+  }
+
+  function inlineMath(base, lower = "", upper = "") {
+    const item = "<mi>"+escape(base)+"</mi>";
+    const under = lower ? "<mrow>"+scriptMarkup(lower)+"</mrow>" : "";
+    const over = upper ? "<mrow>"+scriptMarkup(upper)+"</mrow>" : "";
+    const body = lower && upper ? "<msubsup>"+item+under+over+"</msubsup>" :
+      lower ? "<msub>"+item+under+"</msub>" : upper ? "<msup>"+item+over+"</msup>" : item;
+    return '<span class="ar-symbol"><math class="ar-symbol-native" xmlns="http://www.w3.org/1998/Math/MathML">'+body+
+      '</math><span class="ar-symbol-print" aria-hidden="true"><var>'+escape(base)+"</var>"+
+      (lower ? "<sub>"+escape(lower)+"</sub>" : "")+(upper ? "<sup>"+escape(upper)+"</sup>" : "")+"</span></span>";
+  }
+
   function prose(value) {
-    return escape(value)
-      .replace(/([fg])(?:_?η|_eta)/gu, '<i>$1<sub>η</sub></i>')
-      .replace(/\b([CQKVWbhxA])_(in|out|self|neigh|prev|[ijkct])\b/g, '<i>$1<sub>$2</sub></i>');
+    const raw = String(value ?? "");
+    let html="", end=0;
+    for (const match of raw.matchAll(symbols)) {
+      const [token,base,ascii,decorated,eta] = match;
+      if (/[A-Za-z0-9_]/.test(raw[match.index-1] || "") || (eta && base!=="f" && base!=="g")) continue;
+      const suffix = Array.from(decorated || "");
+      const lower = eta || (ascii==="eta" ? "η" : ascii) || suffix.map(c=>lowerScripts.get(c)||"").join("");
+      const upper = suffix.map(c=>upperScripts.get(c)||"").join("");
+      html += escape(raw.slice(end,match.index))+inlineMath(base,lower,upper);
+      end = match.index+token.length;
+    }
+    return html+escape(raw.slice(end));
+  }
+
+  function tensorName(value) {
+    const prefix = /^([A-Za-zΑ-Ωα-ωℓ])(?=\s*·)/u.exec(value);
+    return prefix ? inlineMath(prefix[1])+prose(value.slice(prefix[1].length)) : prose(value);
   }
 
   function loadJSON(url) {
@@ -70,10 +109,10 @@
 
   function dataColumn(record, label, note = "") {
     const tensors = record.tensors.map(([name, shape]) =>
-      '<li><span>' + prose(name) + '</span>' + dimension(shape) + '</li>').join("");
+      '<li><span>' + tensorName(name) + '</span>' + dimension(shape) + '</li>').join("");
     return '<div class="ar-lane"><h4 class="ar-data-label">' + label + '</h4><ul class="ar-tensors">' + tensors + '</ul>' +
       (note ? '<p class="ar-notes">' + prose(note) + '</p>' : '') +
-      '<p class="ar-output"><strong>输出</strong><span>' + prose(record.out[0]) + '</span>' + dimension(record.out[1]) + '</p></div>';
+      '<p class="ar-output"><strong>输出</strong><span>' + tensorName(record.out[0]) + '</span>' + dimension(record.out[1]) + '</p></div>';
   }
 
   function glyphRenderer(defs, formulas) {
@@ -90,7 +129,7 @@
       inserted.add(id);
     }
 
-    return key => {
+    return (key, primary = false) => {
       if (!key) return "";
       const formula = formulas.items[key];
       if (!formula) throw new Error("Missing architecture formula " + key);
@@ -99,13 +138,13 @@
         return '<svg aria-hidden="true" focusable="false" viewBox="' + escape(piece.view) +
           '" style="width:' + Number(piece.em) + 'em"><use href="#' + escape(piece.ref) + '"></use></svg>';
       }).join("");
-      return '<div class="ar-equation"><span class="ar-mathml">' + formula.mml +
+      return '<div class="ar-equation' + (primary ? ' ar-equation-primary' : '') + '"><span class="ar-mathml">' + formula.mml +
         '</span><span class="ar-ink" aria-hidden="true">' + paths + '</span></div>';
     };
   }
 
   function calculationColumn(record, label, formula) {
-    return '<div class="ar-lane"><h4 class="ar-calc-label">' + label + '</h4>' + formula(record.eq) +
+    return '<div class="ar-lane"><h4 class="ar-calc-label">' + label + '</h4>' + formula(record.eq,true) +
       '<p class="ar-field-label">参数与规模</p><p class="ar-weights">' + prose(record.weights) + '</p>' +
       formula(record.wEq) + '</div>';
   }
@@ -187,8 +226,29 @@
 
     let activeKey = "", selection = "", revision = 0, active = false;
     let view = null, failure = "", zoom = 1, zoomMode = "reading", lastSelection = null;
+    let formulaFrame = 0;
 
     function get(path) {return panel.querySelector(path);}
+
+    function syncFormulaFocus() {
+      if (formulaFrame || panel.hidden) return;
+      formulaFrame = requestAnimationFrame(() => {
+        formulaFrame = 0;
+        if (panel.hidden) return;
+        for (const equation of panel.querySelectorAll(".ar-equation")) {
+          const overflows = equation.clientWidth > 0 && equation.scrollWidth > equation.clientWidth + 1;
+          if (overflows) {
+            equation.tabIndex = 0;
+            equation.setAttribute("role","region");
+            equation.setAttribute("aria-label","数学公式，左右键可滚动");
+          } else {
+            equation.removeAttribute("tabindex");
+            equation.removeAttribute("role");
+            equation.removeAttribute("aria-label");
+          }
+        }
+      });
+    }
 
     function resizeMap() {
       const box = get(".ar-map-scroll");
@@ -197,8 +257,10 @@
       const natural = svg.viewBox.baseVal.width;
       const fitted = Math.min(1,box.clientWidth/natural);
       if (zoomMode === "fit") zoom = fitted;
-      if (zoomMode === "reading") zoom = matchMedia("(max-width:760px)").matches && fitted < .75 ? 1 : fitted;
-      svg.style.width = Math.max(1,Math.floor(natural*zoom)) + "px";
+      if (zoomMode === "reading") zoom = fitted < .9 ? 1 : fitted;
+      const width = Math.max(1,Math.floor(natural*zoom)) + "px";
+      if (svg.style.width !== width) svg.style.width = width;
+      get(".ar-map-box").classList.toggle("ar-map-wide",box.scrollWidth>box.clientWidth+1);
       get(".ar-zoom-value").textContent = Math.round(zoom*100) + "%";
       get('[data-ar-zoom="plus"]').disabled = zoom >= 2.4;
       get('[data-ar-zoom="minus"]').disabled = zoom <= .12;
@@ -253,6 +315,7 @@
       lastSelection = null;
       resizeMap();
       locate(selection);
+      syncFormulaFocus();
     }
 
     async function showSteps(details) {
@@ -276,6 +339,7 @@
         if (!details.isConnected || view !== current) return;
         body.innerHTML = stepDetails(operations[Number(details.dataset.arStepList)],current.formula);
         details.dataset.arLoaded = "ready";
+        syncFormulaFocus();
       } catch {
         if (!details.isConnected || view !== current) return;
         body.innerHTML = '<p class="ar-notes" role="status">暂时无法读取计算子步。</p><button type="button" data-ar-retry-steps>重新载入</button>';
@@ -323,6 +387,7 @@
         calculationColumn(entry,entry.source ? "输入或已有状态" : "本模块计算",formula) + '</div>' +
         (entry.note ? '<p class="ar-reason">' + prose(entry.note) + '</p>' : '') + operations + connections;
       target.dataset.arNode = id;
+      syncFormulaFocus();
     }
 
     function locate(part) {
@@ -335,7 +400,8 @@
       const wire = kind === "edge" ? route.links[n-1] : null;
       const operation = (kind === "op" || kind === "map") && route.ops[n-1] ? n : 0;
       const stages = operation ? route.nodes.filter(node => node[5] > 0 && node[5] <= n && node[6] >= n) : [];
-      const node = wire ? nodes.get(wire[1]) : kind === "stage" ? nodes.get(target) : stages.at(-1) || first;
+      const stage = kind === "stage" ? nodes.get(target) : null;
+      const node = wire ? nodes.get(wire[1]) : stage || stages.at(-1) || first;
       const edgeCard = get(".ar-edge-info");
       edgeCard.hidden = !wire;
       if (wire) {
@@ -367,7 +433,7 @@
       if (node) nodeCard(node);
 
       if (wire) measureNavigation(edgeCard,edgeCard.querySelector("h3"));
-      else if (kind === "stage" && node) measureNavigation(get(".ar-node-info"),get(".ar-node-info h3"));
+      else if (stage) measureNavigation(get(".ar-node-info"),get(".ar-node-info h3"));
       else if (kind === "op" && operation) {
         const row = get('[data-ar-op="' + operation + '"]');
         measureNavigation(row,row.querySelector("h3"));
@@ -420,6 +486,11 @@
       return node ? "stage/" + encodeURIComponent(node.dataset.node) : "";
     }
 
+    function selectPart(part) {
+      if (lastSelection === part) lastSelection = null;
+      onSelect(part);
+    }
+
     panel.addEventListener("click", event => {
       const el = event.target;
       const zoomButton = el.closest("[data-ar-zoom]");
@@ -450,25 +521,31 @@
         return;
       }
       const target = targetFor(el);
-      if (target) onSelect(target);
+      if (target) selectPart(target);
       const link = el.closest('a[href^="#network/"]');
       if (link && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
         const parsed = parseAddress(link.getAttribute("href"));
-        if (parsed?.base === address(activeKey)) {event.preventDefault();onSelect(parsed.part);}
+        if (parsed?.base === address(activeKey)) {event.preventDefault();selectPart(parsed.part);}
       }
     });
 
     panel.addEventListener("keydown", event => {
+      const equation = event.target.matches(".ar-equation[tabindex]") ? event.target : null;
+      if (equation && (event.key==="ArrowLeft" || event.key==="ArrowRight")) {
+        event.preventDefault();
+        equation.scrollLeft += event.key==="ArrowLeft" ? -44 : 44;
+        return;
+      }
       const target = targetFor(event.target);
       if (!target || (event.key !== "Enter" && event.key !== " ")) return;
       event.preventDefault();
-      onSelect(target);
+      selectPart(target);
     });
 
     panel.addEventListener("change", event => {
       const el = event.target;
-      if (el.matches("[data-ar-node-picker]")) onSelect("stage/" + encodeURIComponent(el.value));
-      if (el.matches("[data-ar-op-picker]") && el.value) onSelect("op/" + el.value);
+      if (el.matches("[data-ar-node-picker]")) selectPart("stage/" + encodeURIComponent(el.value));
+      if (el.matches("[data-ar-op-picker]") && el.value) selectPart("op/" + el.value);
     });
 
     panel.addEventListener("toggle", event => {
@@ -476,7 +553,11 @@
       if (event.target.matches(".ar-illustration")) showIllustration(event.target);
     }, true);
 
-    new ResizeObserver(() => resizeMap()).observe(panel);
+    new ResizeObserver(() => {resizeMap();syncFormulaFocus();}).observe(panel);
+    const main = panel.closest("main");
+    if (main) new MutationObserver(syncFormulaFocus).observe(main,{
+      attributes:true,attributeFilter:["data-atlas-math-preference"]
+    });
     return {refresh, get hasMap() {return active && failure !== activeKey;}};
   }
 
@@ -531,10 +612,16 @@
     function render() {
       const [a,b,c,d] = readPair();
       const ticket = ++generation;
+      const activeSelect = document.activeElement;
+      const focusColumn = host.contains(activeSelect) && activeSelect.matches("select") ? activeSelect.closest("[data-ar-column]") : null;
+      const focusSelector = focusColumn
+        ? '[data-ar-column="'+focusColumn.dataset.arColumn+'"] '+(activeSelect.matches("[data-ar-model]") ? "[data-ar-model]" : "[data-ar-task]")
+        : null;
       const rationale = manifest[a].peer===c ? manifest[a].compare : manifest[c].peer===a ? manifest[c].compare : "";
       host.innerHTML = (rationale ? '<p class="ar-compare-note">' + prose(rationale) + '</p>' : "") +
         '<div class="ar-compare-grid">' + column(a,b,0) + column(c,d,1) + '</div>';
       const [left,right] = host.querySelectorAll(".ar-compare-side");
+      if (focusSelector) host.querySelector(focusSelector)?.focus({preventScroll:true});
       loadSide(left,a,b,ticket);loadSide(right,c,d,ticket);
       document.title = manifest[a].name + " 与 " + manifest[c].name + " · 神经网络架构图谱";
     }
