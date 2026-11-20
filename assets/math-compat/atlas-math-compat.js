@@ -20,7 +20,8 @@
   const CSS = `
 /* Preserve the accessible source without giving it a scrollable layout box. */
 math[data-av-source]{
-  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+  position:absolute!important;inset-inline-start:0!important;inset-block-start:0!important;
+  width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
   overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;pointer-events:none!important
 }
 svg text[data-av-label]{opacity:0!important;pointer-events:none!important}
@@ -296,8 +297,9 @@ svg text[data-av-label]{opacity:0!important;pointer-events:none!important}
     let rw=0;
     const resize=new ResizeObserver(()=>{const w=scope.clientWidth;if(w!==rw){rw=w;refresh();}});
     const theme=()=>refresh();
+    const appearance=new MutationObserver(theme);
     function stop(){
-      observer.disconnect();resize.disconnect();scope.removeEventListener("toggle",toggle,true);scheme.removeEventListener("change",theme);
+      observer.disconnect();resize.disconnect();appearance.disconnect();scope.removeEventListener("toggle",toggle,true);scheme.removeEventListener("change",theme);
       if(timer){clearTimeout(timer);timer=0;}queue.clear();changedPixels=false;
       scope.querySelectorAll(".av-ink,.av-glyph").forEach(el=>el.remove());
       scope.querySelectorAll("["+sourceMark+"],["+svgSource+"]").forEach(el=>{el.removeAttribute(sourceMark);el.removeAttribute(svgSource);pairs.delete(el);});
@@ -322,6 +324,7 @@ svg text[data-av-label]{opacity:0!important;pointer-events:none!important}
       try{const lib=await engine(base);if(stamp!==generation)return info();api=lib;effective="svg";phase="ready";rw=scope.clientWidth;
         observer.observe(scope,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["hidden","open","inert","x","y","text-anchor","transform"]});
         resize.observe(scope);scope.addEventListener("toggle",toggle,true);scheme.addEventListener("change",theme);
+        appearance.observe(document.documentElement,{attributes:true,attributeFilter:["data-atlas-scheme","data-atlas-background"]});
         refresh();notify();return info();
       }catch(e){if(stamp===generation){stop();effective="native";phase="error";lastError=e.message;notify();}return info();}
     }
