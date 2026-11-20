@@ -680,3 +680,371 @@ html[data-atlas-scheme] .atlas-topology .map-edge:is(:focus-visible,.ar-active-e
     --map-selected: Highlight;
   }
 }
+
+/*
+ * Top-of-page hierarchy and catalog grid.
+ * Load after appearance-ui.css. The theme and reader manage their own surfaces.
+ */
+:root {
+  --atlas-hierarchy-section-gap: clamp(1.65rem, 3.5vw, 2.65rem);
+  --atlas-hierarchy-pair-gap: clamp(.66rem, 1.45vw, 1.06rem);
+  --atlas-hierarchy-card-pad: clamp(.8rem, 1.64vw, 1.06rem);
+}
+
+/* The mast, directory and model pages keep the shared content edges defined
+   by appearance-ui.css. Spacing grows between topics and between views. */
+.atlas-catalog .ad-title,
+main.atlas-wrap #atlas-interactive > div > :is(h1, h2),
+main.atlas-wrap #atlas-static > h2:first-child {
+  color: var(--look-ink, var(--foreground, #172631));
+  font-size: clamp(1.78rem, 3.15vw, 2.78rem);
+  line-height: 1.17;
+}
+
+.atlas-catalog .ad-tools {
+  gap: var(--atlas-hierarchy-pair-gap);
+  margin-block-start: clamp(1rem, 2.1vw, 1.45rem);
+  padding: var(--atlas-hierarchy-card-pad);
+}
+
+.atlas-catalog .ad-summary {
+  margin-block-start: .68rem;
+}
+
+.atlas-catalog .ad-list {
+  margin-block-start: 0;
+}
+
+.atlas-catalog .ad-block {
+  padding-block: 1.15rem .12rem;
+}
+
+/* Ignore filtered-out groups when assigning the gaps between themes. */
+.atlas-catalog .ad-block:not([hidden]) ~ .ad-block:not([hidden]) {
+  margin-block-start: var(--atlas-hierarchy-section-gap);
+  padding-block-start: 0;
+}
+
+.atlas-catalog .ad-section-head {
+  gap: .3rem .8rem;
+  padding-block-end: .52rem;
+}
+
+.atlas-catalog .ad-section-head h2 {
+  font-weight: 660;
+  line-height: 1.31;
+}
+
+.atlas-catalog .ad-grid {
+  gap: var(--atlas-hierarchy-pair-gap);
+  margin-block-start: .75rem;
+  align-items: stretch;
+}
+
+.atlas-catalog .ad-model {
+  min-block-size: 5.05rem;
+  padding: var(--atlas-hierarchy-card-pad);
+  background: var(--look-paper, var(--ad-paper, #fff));
+}
+
+.atlas-catalog .ad-model strong {
+  font-size: clamp(1.04rem, 1.5vw, 1.12rem);
+  font-weight: 665;
+  line-height: 1.29;
+}
+
+.atlas-catalog .ad-model small {
+  margin-block-start: .34rem;
+  font-size: .92rem;
+  line-height: 1.56;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.atlas-catalog .ad-model:is(:hover, :focus-visible) {
+  background: var(--look-soft, var(--ad-soft, #eef5f6));
+}
+
+/* The taskbar is immediately after the model heading in the document.
+   This keeps its visual, keyboard and reading orders together. */
+main.atlas-wrap #atlas-interactive > div > :is(h1, h2) {
+  margin-block: 0 .62rem;
+}
+
+main.atlas-wrap #atlas-interactive .atlas-taskbar {
+  gap: .44rem var(--atlas-hierarchy-pair-gap);
+  margin-block: 0 .9rem;
+}
+
+main.atlas-wrap #atlas-interactive > div > .viz-controls {
+  margin-block: 0 .9rem;
+}
+
+main.atlas-wrap #atlas-interactive button[data-task] {
+  min-block-size: 2.75rem;
+  padding: .4rem .78rem;
+  font-size: 1rem;
+  font-weight: 645;
+  line-height: 1.31;
+}
+
+main.atlas-wrap #atlas-interactive .atlas-math-option {
+  color: var(--look-muted, var(--muted-foreground, #465c68));
+  font-size: .86rem;
+}
+
+main.atlas-wrap #atlas-interactive > div > .intro {
+  max-inline-size: 56rem;
+  margin-block: 0 .38rem;
+  font-size: 1rem;
+  line-height: 1.59;
+  text-wrap: pretty;
+}
+
+main.atlas-wrap #atlas-interactive > div > .model-version {
+  max-inline-size: 56rem;
+  margin-block: .27rem .82rem;
+  padding-inline-start: .57rem;
+  border-inline-start-width: 1px;
+  color: var(--look-muted, var(--muted-foreground, #465c68));
+  font-size: .84rem;
+  font-weight: 450;
+  line-height: 1.52;
+}
+
+main.atlas-wrap #atlas-interactive .rx-toolbar {
+  padding-block-end: .7rem;
+}
+
+@media (min-width: 761px) {
+  .ar-workbench .ar-map-block {
+    margin-block-start: var(--atlas-hierarchy-pair-gap);
+  }
+
+  .ar-workbench .ar-reader {
+    margin-block-start: clamp(.9rem, 2vw, 1.38rem);
+  }
+
+  .ar-compare .ar-compare-grid {
+    column-gap: var(--atlas-hierarchy-pair-gap);
+  }
+}
+
+@media (max-width: 415px) {
+  main.atlas-wrap #atlas-interactive button[data-task] {
+    min-inline-size: 0;
+    padding-inline: .58rem;
+  }
+
+  main.atlas-wrap #atlas-interactive .atlas-taskbar {
+    margin-block-end: .8rem;
+  }
+}
+
+/* Calculation cards follow the same stage order visually and in the document. */
+.ar-workbench .ar-flow {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: clamp(.6rem,1.4vw,.94rem);
+  min-inline-size: 0;
+}
+
+.ar-workbench .ar-flow > :is(.ar-flow-cell,.ar-equation-panel) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  padding: .66rem clamp(.65rem,1.55vw,1rem);
+}
+
+.ar-workbench .ar-flow .ar-equation-panel {
+  border: 1px solid var(--ar-rule);
+  border-inline-start: 3px solid var(--ar-rule-active);
+  background: var(--ar-panel);
+}
+
+.ar-workbench .ar-flow h4 {
+  margin: 0 0 .4rem;
+  font-size: .9375rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.ar-workbench .ar-flow .ar-tensors {
+  gap: .35rem;
+  margin: 0;
+}
+
+.ar-workbench .ar-flow :is(.ar-tensors li,.ar-output) {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.ar-workbench :is(.ar-flow,.ar-steps) .ar-dim {
+  min-inline-size: 0;
+  color: var(--ar-data);
+  font-size: .9375rem;
+  line-height: 1.45;
+}
+
+.ar-workbench .ar-flow .ar-explanation {
+  margin: .52rem 0 0;
+  font-size: .9375rem;
+  line-height: 1.62;
+}
+
+.ar-workbench :is(.ar-flow,.ar-steps,.ar-parameters) .ar-equation {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  font-size: 1.125rem;
+}
+
+.ar-workbench .ar-flow .ar-equation-primary {
+  font-size: clamp(1.375rem,1.25rem + .55vw,1.65rem);
+  padding-block: .4rem .58rem;
+}
+
+.ar-workbench :is(.ar-flow,.ar-steps,.ar-parameters) .ar-ink {
+  inline-size: max-content;
+  flex-wrap: nowrap;
+}
+
+.ar-workbench .ar-flow-steps {
+  display: grid;
+  min-inline-size: 0;
+  margin: .38rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ar-workbench .ar-flow-step {
+  min-inline-size: 0;
+  border-block-start: 1px solid var(--ar-rule);
+  padding-block: .58rem .2rem;
+}
+
+.ar-workbench :is(.ar-flow-steps,.ar-steps) .ar-step-title {
+  align-items: baseline;
+  gap: .24rem .62rem;
+  overflow-wrap: anywhere;
+}
+
+.ar-workbench :is(.ar-flow-steps,.ar-steps) .ar-step-title strong {
+  min-inline-size: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.ar-workbench .ar-steps .ar-step {
+  padding-block: .28rem .6rem;
+}
+
+.ar-workbench :is(.ar-steps,.ar-parameters) .ar-notes,
+.ar-workbench .ar-parameters .ar-weights {
+  font-size: .9rem;
+  line-height: 1.6;
+}
+
+.ar-workbench .ar-reading-card.ar-current {
+  border-color: var(--ar-rule-active, var(--ar-data));
+  box-shadow: inset 2px 0 0 var(--ar-data);
+}
+
+/* Inputs remain identifiable by their authored stroke and dash pattern. */
+.ar-map-scroll .map-edge.ar-input-edge:not(.ar-active-edge) > .map-wire {
+  stroke-width: 3.3px;
+}
+.ar-map-scroll .map-edge.ar-active-edge > .map-wire {
+  stroke-width: 4.2px;
+}
+.ar-map-scroll .map-edge-label.ar-input-edge {
+  --ar-input-tone: var(--map-data, var(--ar-data));
+}
+.ar-map-scroll .map-edge-label.ar-input-edge[data-ar-kind="side"] {
+  --ar-input-tone: var(--map-side, var(--ar-side));
+}
+.ar-map-scroll .map-edge-label.ar-input-edge[data-ar-kind="repeat"] {
+  --ar-input-tone: var(--map-repeat, var(--ar-repeat));
+}
+.ar-map-scroll .map-edge-label.ar-input-edge[data-ar-kind="grad"] {
+  --ar-input-tone: var(--map-grad, var(--ar-grad));
+}
+html .ar-map-scroll .map-edge-label.ar-input-edge > .map-label-bg {
+  fill: color-mix(in srgb, var(--ar-input-tone) 13%, var(--map-paper, var(--ar-surface))) !important;
+  stroke: var(--ar-input-tone);
+  stroke-width: .8px;
+}
+html .ar-map-scroll .map-edge-label.ar-picked-edge-label > .map-label-bg {
+  fill: color-mix(in srgb, var(--ar-focus) 18%, var(--map-paper, var(--ar-surface))) !important;
+  stroke: var(--ar-focus);
+  stroke-width: 1.25px;
+}
+.ar-legend .ar-input-legend i {
+  border-block-start: 3.3px solid var(--ar-data);
+}
+
+.ar-edge-path .ar-edge-source-output {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .26rem .5rem;
+}
+.ar-edge-source-output .ar-dim {
+  max-inline-size: 100%;
+  padding: .03rem .39rem;
+  border: 1px solid var(--ar-rule);
+  border-radius: .27rem;
+  background: var(--ar-surface);
+  color: var(--ar-ink);
+}
+
+.ar-workbench button[data-ar-full-map],.ar-map-return {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .ar-workbench button[data-ar-full-map],.ar-workbench button[data-ar-return-reader] {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--ar-data);
+    border-color: var(--ar-rule-active, var(--ar-data));
+    background: var(--ar-panel);
+  }
+  .ar-map-return {
+    display: flex;
+    justify-content: flex-end;
+    padding: .18rem .72rem .38rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .ar-workbench .ar-reading-card.ar-current {
+    border-color: Highlight;
+    box-shadow: none;
+  }
+}
+
+/* Keep the text metrics stable when a topology is scaled to fit. */
+.atlas-topology {
+  text-rendering: geometricPrecision;
+}
+
+html[data-atlas-scheme] :is(.ar-workbench,.ar-compare) {
+  --ar-skip: light-dark(#286c51,#a1d8ba);
+}
+.ar-legend .ar-legend-skip {
+  height: 2px;
+  border: 0;
+  background: repeating-linear-gradient(to right,var(--ar-skip) 0 9px,transparent 9px 13px,var(--ar-skip) 13px 15px,transparent 15px 19px);
+}
+html[data-atlas-scheme] .atlas-topology :is(.edge-skip>.map-wire,.tip-stroke-skip) {
+  stroke: var(--ar-skip) !important;
+}
+html[data-atlas-scheme] .atlas-topology .tip-fill-skip {
+  fill: var(--ar-skip) !important;
+}
+@media (forced-colors:active) {
+  html[data-atlas-scheme] :is(.ar-workbench,.ar-compare) {--ar-skip: LinkText}
+}

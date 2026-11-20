@@ -18,11 +18,11 @@
 <link data-atlas-directory-style rel="stylesheet" href="./assets/directory.css?v=697af9710619"><!-- atlas-architecture:start -->
 <link rel="stylesheet" href="./assets/architecture-view.css?v=61b8c1a57bba">
 <script type="application/json" id="atlas-architecture-data">{"routes":{"cls":{"label":"形状分类","file":"./assets/architecture/point-transformer-cls.json?v=849d89b1cf1c","steps":"./assets/architecture/point-transformer-cls-steps.json?v=6e2679ecfc61","compare":"./compare.html#point-transformer/cls/pointnet-plus-plus/cls"},"seg":{"label":"语义分割","file":"./assets/architecture/point-transformer-seg.json?v=59f302d30604","steps":"./assets/architecture/point-transformer-seg-steps.json?v=669fbd19d957","compare":"./compare.html#point-transformer/seg/pointnet-plus-plus/seg"}},"compare":"对同一批空间点，PointNet++ 的 SSG 在球内做共享 MLP，再让每个通道选最大的邻点响应。Point Transformer 在 k 近邻中把相对位置同时加入关系打分和值，每个权重通道沿邻点做 softmax 后求加权和。PointNet++ 分割在插值后拼接同尺度特征，Point Transformer 的作者分割实现在分别投影后逐元素相加。原版 GAT 则沿给定图的边聚合，每条边每个头产生一个供该头所有特征复用的标量系数。","refs":[["Zhao 等 · 原文式 (3)、(4) 及图 3、4","https://arxiv.org/pdf/2012.09164"],["作者分割实现 · Point Transformer","https://github.com/POSTECH-CVLab/point-transformer/blob/10d43ab5210fc93ffa15886f2a4c6460cc308780/model/pointtransformer/pointtransformer_seg.py"],["作者点运算 · 近邻、相对位移与插值权重","https://github.com/POSTECH-CVLab/point-transformer/blob/10d43ab5210fc93ffa15886f2a4c6460cc308780/lib/pointops/functions/pointops.py"],["PointNet++ 作者实现 · SSG 与特征传播","https://github.com/charlesq34/pointnet2/blob/master/utils/pointnet_util.py"],["GAT 原论文 · 单头分数与多头聚合","https://arxiv.org/pdf/1710.10903#page=3"]],"illustration":{"title":"相对位置进入权重与值","note":"局部注意力把同一位置编码送入打分支路和值支路，按通道汇总邻居消息。","file":"./assets/architecture/point-transformer.webp?v=cb26e8d8a38d"},"peer":{"name":"PointNet++"}}</script>
-<script src="./assets/architecture-view.js?v=b0da221da1f4"></script>
+<script src="./assets/architecture-view.js?v=181de9173b9a"></script>
 <!-- atlas-architecture:end -->
 
 <link rel="stylesheet" href="./assets/appearance.css?v=222a37499461">
-<link rel="stylesheet" href="./assets/appearance-ui.css?v=d8c1e35714b7">
+<link rel="stylesheet" href="./assets/appearance-ui.css?v=76311e7f5818">
 <script src="./assets/appearance.js?v=018e3726cf35"></script>
 </head>
 <body>
@@ -1901,4 +1901,4 @@ return {
 </script>
 
 </div>
-</main><script src="./assets/tabs.js?v=929bd8683bb9"></script><script src="./assets/math-compat/atlas-math-compat.js?v=2df4d0dab246"></script><script src="./assets/math-compat/math-choice.js?v=4b31884d6bab"></script><script data-atlas-directory-script src="./assets/directory.js?v=fe83c17c8f13"></script></body></html>
+</main><script src="./assets/tabs.js?v=929bd8683bb9"></script><script src="./assets/math-compat/atlas-math-compat.js?v=2df4d0dab246"></script><script src="./assets/math-compat/math-choice.js?v=780259b8ed48"></script><script data-atlas-directory-script src="./assets/directory.js?v=fe83c17c8f13"></script></body></html>

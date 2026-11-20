@@ -3,7 +3,10 @@
   const anchor=main?.querySelector("[data-task]")?.parentElement;
   if(!main||!anchor||!window.AtlasMathCompat)return;
   const bar=document.createElement("div");bar.className="atlas-taskbar";
-  anchor.before(bar);bar.append(anchor);
+  const title=[...anchor.parentElement.children].find(el=>el.matches("h2,h1"));
+  if(title)title.after(bar);
+  else anchor.before(bar);
+  bar.append(anchor);
   const field=document.createElement("label");field.className="atlas-math-option";
   field.innerHTML='<span>公式显示</span><select class="form-select" aria-label="公式显示"><option value="auto">自动</option><option value="native">数学字体</option><option value="svg">矢量字形</option></select>';
   const feedback=document.createElement("span");feedback.className="atlas-math-feedback text-small";feedback.setAttribute("role","status");
