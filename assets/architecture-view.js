@@ -17,7 +17,7 @@
 
   const lowerScripts = new Map(Array.from("₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ",(c,i) => [c,"0123456789+−=()aehijklmnoprstuvx"[i]]));
   const upperScripts = new Map(Array.from("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ᵀ′″",(c,i) => [c,"0123456789+−=()T′″"[i]]));
-  const scriptSuffix = "in|out|self|neigh|prev|eta|[A-Za-zΑ-Ωα-ωℓ]|[0-9]+";
+  const scriptSuffix = "in|out|enc|dec|self|neigh|prev|eta|[A-Za-zΑ-Ωα-ωℓ]|[0-9]+";
   const letter = "[A-Za-zΑ-Ωα-ωϑϕϵℓ][\\u0300-\\u036f]*";
   const scriptChars = [...lowerScripts.keys(),...upperScripts.keys()].join("");
   const symbols = new RegExp("(" + letter + ")(?:_("+scriptSuffix+")(?![A-Za-z0-9_])|(["+scriptChars+"]+)|([η]))","gu");
@@ -335,6 +335,8 @@
         views.map(item => '<button type="button" data-ar-graph-view="' + escape(item.key) + '" aria-pressed="false">' +
           escape(item.label) + '</button>').join("") + '</div>' : '';
       const outerTitle = route.key === "training" ? "训练加噪与监督" : route.key === "generation" ? "反向采样流程" : "外层流程";
+      const illustration = config.illustration ? '<details class="ar-illustration"><summary>结构示意 · ' +
+        escape(config.illustration.title) + '</summary><div class="ar-illustration-body"></div></details>' : "";
       const outer = flow?.length ? '<details class="ar-outer-flow"><summary>' + outerTitle + '</summary><ol>' +
         flow.map(item => {
           const label = escape(item.label), text = prose(item.text);
@@ -362,8 +364,7 @@
         opOptions + '</select></label><nav class="ar-chapters" aria-label="计算阶段"></nav>' + stageSelector + '</aside>' +
         '<div class="ar-reading-body"></div></section>' +
         '<section class="ar-background"><details class="ar-guide"><summary>数据与记号约定</summary><p>' + prose(route.axes) + '</p></details>' +
-        '<details class="ar-illustration"><summary>结构示意 · ' + escape(config.illustration.title) +
-        '</summary><div class="ar-illustration-body"></div></details>' +
+        illustration +
         '<details class="ar-peer"><summary>与 ' + escape(config.peer.name) + ' 的结构差异</summary><p>' + prose(config.compare) +
         '</p></details>' +
         '<details class="ar-references"><summary>论文与作者实现</summary>' + sources(config.refs) + '</details></section>';

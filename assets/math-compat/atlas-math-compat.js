@@ -18,7 +18,11 @@
     return el;
   };
   const CSS = `
-math[data-av-source]{position:absolute!important;opacity:0!important;pointer-events:none!important;max-width:none!important;margin:0!important}
+/* Preserve the accessible source without giving it a scrollable layout box. */
+math[data-av-source]{
+  position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+  overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;pointer-events:none!important
+}
 svg text[data-av-label]{opacity:0!important;pointer-events:none!important}
 .av-token{display:inline;position:relative}
 .av-token>.av-raw{position:absolute!important;white-space:pre!important;opacity:0!important;pointer-events:none!important}

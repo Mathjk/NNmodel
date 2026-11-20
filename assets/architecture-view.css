@@ -49,13 +49,6 @@
   position:absolute;inset-block-start:0;inset-inline-start:0;
   width:0;height:0;overflow:hidden;pointer-events:none
 }
-/* Keep the legacy accessible MathML source within the worked note.
-   The visible equation remains in its own local scroll area. */
-.atlas-workbench .key-panel>p{position:relative}
-.atlas-workbench .key-panel>p math[data-av-source]{
-  inset-inline-start:0;inset-block-start:0;width:1px!important;height:1px!important;
-  overflow:hidden!important;clip-path:inset(50%)
-}
 .ar-metadata,.ar-loading{display:grid;gap:.35rem;margin:.65rem 0 1rem;color:var(--ar-muted)}
 .ar-metadata strong{color:var(--ar-ink)}
 .ar-metadata .ar-heading{gap:.25rem .9rem;margin:0}
@@ -229,7 +222,7 @@ main[data-atlas-math-preference="native"] .ar-symbol-print{display:none}
 .ar-steps {display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;padding:0;margin:.7rem 0;list-style:none}
 .ar-step {min-width:0;border-inline-start:2px solid var(--ar-rule);padding:.1rem .7rem .45rem}
 .ar-step-title .ar-dim{color:var(--ar-data)}
-.ar-workbench .ar-reason{color:var(--ar-muted);margin-top:.55rem;font-size:.93rem}
+.ar-workbench .ar-reason{color:var(--ar-muted);margin-top:.55rem;font-size:.93rem;overflow-wrap:anywhere}
 .ar-reason strong{color:var(--ar-ink)}
 .ar-background details{border-top:1px solid var(--ar-rule);padding:.28rem 0}
 .ar-background p{max-inline-size:76ch;margin:.33rem 0 .53rem;overflow-wrap:anywhere}
