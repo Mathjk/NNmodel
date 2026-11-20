@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'"><title>模型目录 · 神经网络架构图谱</title><style>html{color-scheme:light dark}.atlas-directory-mast,.atlas-directory-page{
+  color-scheme:light dark;
+  --ad-paper:light-dark(#fff,#181818);--ad-ink:light-dark(#17222e,#f0f3f5);
+  --ad-quiet:light-dark(#485b68,#bac6cd);--ad-line:light-dark(#d4dee2,#40494f);
+  --ad-key:light-dark(#145c77,#9ed7e4);--ad-soft:light-dark(#eef5f6,#223036);
+  --ad-focus:light-dark(#095f86,#a6ddf2);
+  font-family:"Instrument Sans","Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  color:var(--ad-ink);background:var(--ad-paper);
+}
+.atlas-directory-mast,.atlas-directory-mast *,.atlas-directory-page *{box-sizing:border-box}
+.atlas-directory-mast{position:sticky;top:0;z-index:7;border-bottom:1px solid var(--ad-line)}
+.atlas-directory-inner{margin-inline:auto;max-width:1220px;padding-inline:clamp(16px,3.4vw,48px);
+  min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:0 1.5rem;
+  flex-wrap:wrap;position:relative}
+.atlas-directory-heading{font:inherit;margin:0;min-width:0}
+.atlas-directory-brand,.atlas-directory-mast .atlas-directory-brand{
+  display:inline-flex;align-items:center;min-height:44px;color:var(--ad-ink);text-decoration:none;
+  font-size:1.1rem;font-weight:650;letter-spacing:.01em;overflow-wrap:anywhere}
+.atlas-model-navigation{display:flex;gap:.25rem .8rem;align-items:center;flex-wrap:wrap;min-width:0}
+.ams-catalog-link,.atlas-model-switch>summary{display:inline-flex;align-items:center;
+  gap:.5em;width:fit-content;min-height:44px;cursor:pointer;padding:.35em .35em;
+  color:var(--ad-key);font-size:.94rem;font-weight:550;text-decoration:none}
+.ams-catalog-link{gap:0}
+.ams-catalog-link:hover,.atlas-model-switch>summary:hover,.ams-group a:hover,.atlas-directory-brand:hover{
+  color:var(--ad-ink);text-decoration:underline;text-underline-offset:.23em}
+.atlas-model-switch{margin:0;min-width:0}
+.atlas-model-switch>summary{list-style:none}
+.atlas-model-switch>summary::-webkit-details-marker{display:none}
+.atlas-model-switch>summary:after{content:"";display:block;width:.44em;height:.44em;
+  border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-.12em) rotate(45deg)}
+.atlas-model-switch[open]>summary:after{transform:translateY(.12em) rotate(225deg)}
+.ams-panel{position:absolute;inset-inline-end:clamp(16px,3.4vw,48px);top:100%;width:min(36rem,calc(100% - 32px));
+  max-height:64vh;max-height:min(64dvh,34rem);overflow:auto;overscroll-behavior:auto;
+  background:var(--ad-paper);border:1px solid var(--ad-line);border-radius:.5rem;
+  padding:.65rem 1.05rem;box-shadow:0 .4rem 1.2rem color-mix(in srgb,var(--ad-ink) 9%,transparent)}
+.ams-group{display:grid;grid-template-columns:minmax(6em,.34fr) minmax(0,1fr);
+  gap:.35rem .7rem;align-items:baseline;padding-block:.25rem}
+.ams-group+.ams-group{border-top:1px solid var(--ad-line)}
+.ams-group p{margin:0;color:var(--ad-quiet);font-size:.84rem;font-weight:600}
+.ams-group ul{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .55rem;list-style:none;margin:0;padding:0}
+.ams-group a{display:flex;align-items:center;min-height:32px;padding:.25em .1em;
+  color:var(--ad-ink);text-decoration:none;overflow-wrap:anywhere;font-size:.93rem}
+.ams-group [aria-current=page]{color:var(--ad-key);font-weight:650;text-decoration:underline;text-underline-offset:.24em}
+.atlas-directory-mast :is(a,summary):focus-visible,
+.atlas-directory-page :is(a,input,select,button):focus-visible{outline:2px solid var(--ad-focus);outline-offset:2px}
+.atlas-skip{position:absolute;top:0;left:1em;transform:translateY(-120%);z-index:1;
+  background:var(--ad-paper);padding:.6em;color:var(--ad-key)}
+.atlas-skip:focus{transform:translateY(0)}
+.atlas-directory-page{margin:0;line-height:1.45;min-width:0}
+.atlas-directory-page [hidden]{display:none!important}
+.atlas-catalog{max-width:1090px;margin-inline:auto;padding:clamp(1.4rem,3.6vw,3rem) clamp(16px,3.4vw,48px) 3.2rem}
+.ad-title{font-size:clamp(1.65rem,3vw,2.3rem);font-weight:650;line-height:1.2;letter-spacing:-.02em;margin:0}
+.ad-tools{margin-top:1.25rem;display:flex;align-items:end;flex-wrap:wrap;gap:.7rem 1rem}
+.ad-field{display:grid;gap:.27em;font-size:.91rem;color:var(--ad-quiet);font-weight:550;min-width:0}
+.ad-search{flex:1 1 min(21rem,100%);max-width:37rem}
+.ad-topic{flex:0 1 15rem}
+.ad-field :is(input,select){min-width:0;width:100%;min-height:44px;border:1px solid var(--ad-line);
+  border-radius:.35rem;background:var(--ad-paper);color:var(--ad-ink);
+  padding:.45em .7em;font:inherit;font-size:1rem;font-weight:400}
+.ad-field input::placeholder{opacity:1;color:var(--ad-quiet)}
+.ad-summary{margin:.95rem 0 0;color:var(--ad-quiet);font-size:.9rem}
+.ad-empty{margin:1rem 0;color:var(--ad-ink)}
+.ad-reset{font:inherit;color:var(--ad-key);background:var(--ad-paper);border:1px solid var(--ad-line);
+  border-radius:.3rem;min-height:44px;padding:.35em .65em;cursor:pointer}
+.ad-list{margin-block:.55rem 0;scroll-margin-top:5rem}
+.ad-block{padding-block:1.25rem .65rem}
+.ad-section-head{display:flex;align-items:baseline;gap:.7rem;padding-bottom:.55rem;border-bottom:1px solid var(--ad-line)}
+.ad-section-head h2{font-size:1.25rem;font-weight:650;margin:0}
+.ad-section-head span{font-size:.85rem;color:var(--ad-quiet)}
+.ad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2rem;list-style:none;padding:0;margin:0}
+.ad-grid li{min-width:0;border-bottom:1px solid var(--ad-line)}
+.ad-model{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem;
+  font-size:1rem;min-height:62px;padding:.8rem .12rem;text-decoration:none;color:var(--ad-ink)}
+.ad-model strong{display:block;font-size:1.05rem;font-weight:620;line-height:1.3;overflow-wrap:anywhere}
+.ad-model small{display:block;font-size:.9rem;color:var(--ad-quiet);margin-top:.16rem;overflow-wrap:anywhere}
+.ad-model:hover,.ad-model:focus-visible{background:var(--ad-soft)}
+.ad-model:hover strong,.ad-model:focus-visible strong{color:var(--ad-key);text-decoration:underline;text-underline-offset:.19em}
+.ad-model i{height:.45em;width:.45em;margin-inline:.35em;border-top:1.5px solid var(--ad-quiet);
+  border-right:1.5px solid var(--ad-quiet);transform:rotate(45deg)}
+@media(max-width:665px){
+  .ad-grid{grid-template-columns:minmax(0,1fr)}.ad-block{padding-top:1.05rem}
+  .atlas-directory-inner{min-height:54px;gap:0 .5rem}.atlas-model-navigation{gap:0 .35rem}
+  .ad-tools{gap:.6rem .8rem}.ad-search{flex-basis:min(15rem,100%)}.ad-topic{flex:1 1 10rem;max-width:22rem}
+}
+@media(max-width:539px),(max-height:480px){
+  .atlas-mast.atlas-directory-mast{position:relative;top:auto}
+}
+@media(max-width:450px){
+  .atlas-directory-brand,.atlas-directory-mast .atlas-directory-brand{font-size:1rem}
+  .ams-wide-only{display:none}.atlas-directory-inner{padding-inline:12px}
+  .ams-group{grid-template-columns:minmax(0,1fr)}.ams-group p{padding-top:.4em}
+  .ams-panel{inset-inline-end:10px;width:calc(100% - 20px);max-height:65dvh}
+}
+@media(pointer:coarse){.ams-group a{min-height:44px}.atlas-model-switch>summary,.ams-catalog-link{min-height:44px}}
+@media(forced-colors:active){
+  .atlas-directory-mast :is(a,summary):focus-visible,.atlas-directory-page :is(a,input,select,button):focus-visible{
+    outline:2px solid Highlight}.ams-group [aria-current=page]{text-decoration:underline}
+}</style></head><body class="atlas-directory-page"><header class="atlas-mast atlas-directory-mast"><div class="atlas-directory-inner"><a class="atlas-directory-brand" href="./catalog.html">神经网络架构图谱</a><a class="atlas-skip" href="#atlas-catalog-list">跳至模型列表</a></div></header><main class="atlas-catalog" data-model-catalog><h1 class="ad-title">模型目录</h1><form class="ad-tools" role="search" aria-label="查找模型" hidden><label class="ad-field ad-search">搜索模型<input type="search" name="q" autocomplete="off" placeholder="模型名称、缩写或关键词"></label><label class="ad-field ad-topic">主题<select name="group" aria-label="主题"><option value="all">全部主题</option><option value="geometry">网格与点云</option><option value="graphs">图神经网络</option><option value="images">图像卷积与分割</option><option value="sequences">序列模型</option><option value="generative">生成模型</option></select></label></form><p class="ad-summary" role="status" aria-live="polite">共 19 个模型</p><div class="ad-empty" hidden><p>没有符合当前条件的模型。</p><button type="button" class="ad-reset">清除筛选</button></div><div class="ad-list" id="atlas-catalog-list"><section class="ad-block" data-catalog-group="geometry" aria-labelledby="ad-geometry"><div class="ad-section-head"><h2 id="ad-geometry">网格与点云</h2><span>8 个模型</span></div><ul class="ad-grid"><li data-catalog-model="meshcnn" data-keywords="mesh cnn 三角网格 边卷积 边池化 反池化 meshcnn"><a class="ad-model" href="./"><span><strong>MeshCNN</strong><small>以网格边为计算单元，跟踪邻边卷积、折叠与回填。</small></span><i aria-hidden="true"></i></a></li><li data-catalog-model="pointnet" data-keywords="point net t-net tnet 点云 对齐 最大池化 pointnet"><a class="ad-model" href="./pointnet.html"><span><strong>PointNet</strong><small>对齐点坐标，逐点提取特征，再跨点取最大值。</small></span><i aria-hidden="true"></i></a></li><li data-catalog-model="pointnet-plus-plus" data-keywords="pointnet2 pointnetpp pointnet plus plus point net 2 FPS 集合抽象 球邻域 插值 pointnet-plus-plus"><a class="ad-model" href="./pointnet-plus-plus.html"><span><strong>PointNet++</strong><small>采样中心、按半径分组，将局部点集逐级编码。</small></span><i aria-hidden="true"></i></a></li><li data-catalog-model="dgcnn" data-keywords="dynamic graph cnn edgeconv 动态图 动态近邻 边卷积 dgcnn"><a class="ad-model" href="./dgcnn.html"><span><strong>DGCNN</strong><small>用当前特征重建近邻图，沿边传递并聚合消息。</small></span><i aria-hidden="true"></i></a></li><li data-catalog-model="point-transformer" data-keywords="pointtransformer pt 点云 transformer 向量注意力 point-transformer"><a class="ad-model" href="./point-transformer.html"><span><strong>Point Transformer</strong><small>在空间近邻中，用相对位置和内容计算逐通道注意力。</small></span><i aria-hidden="true"></i></a></li><li data-catalog-model="diffusionnet" data-keywords="diffusion net 曲面扩散 热扩散 谱 拉普拉斯 diffusionnet"><a class="ad-model" href="./diffusionnet.html"><span><strong>DiffusionNet</strong><small>通过曲面上的热扩散交换特征，学习各通道的传播尺度。</small></span><i aria-hidden="true"></i></a></li><li data-catalog-model="kpconv" data-keywords="kernel point convolution kernel points 核点卷积 点卷积 可变形 kpconv"><a class="ad-model" href="./kpconv.html"><span><strong>KPConv</strong><small>观察邻点与核点的距离如何影响点卷积的加权和。</small></span><i aria-hidden="true"></i></a></li><li data-catalog-model="se3-transformer" data-keywords="se3transformer se 3 transformer 三维 等变 旋转 群 球谐 se3-transformer"><a class="ad-model" href="./se3-transformer.html"><span><strong>SE(3)-Transformer</strong><small>旋转三维输入，分别追踪标量与向量特征如何变换。</small></span><i aria-hidden="true"></i></a></li></ul></section><section class="ad-block" data-catalog-group="graphs" aria-labelledby="ad-graphs"><div class="ad-section-head"><h2 id="ad-graphs">图神经网络</h2><span>4 个模型</span></div><ul class="ad-grid"><li data-catalog-model="gcn" data-keywords="graph convolutional network 图卷积 图卷积网络 邻接矩阵 gcn"><a class="ad-model" href="./gcn.html"><span><strong>GCN</strong><small>加入自环并按节点度归一化，再传播邻点特征。</small></span><i aria-hidden="true"></i></a></li><li data-catalog-model="graphsage" data-keywords="graph sage sample aggregate sampling 采样 聚合 归纳 graphsage"><a class="ad-model" href="./graphsage.html"><span><strong>GraphSAGE</strong><small>采样邻居，把邻域摘要与中心节点的表示结合。</small></span><i aria-hidden="true"></i></a></li><li data-catalog-model="gat" data-keywords="graph attention network graphattention 图注意力 多头注意力 gat"><a class="ad-model" href="./gat.html"><span><strong>GAT</strong><small>先计算各条边的注意力分数，再在邻居间归一化。</small></span><i aria-hidden="true"></i></a></li><li data-catalog-model="gin" data-keywords="graph isomorphism network 图同构 图同构网络 多重集 求和 gin"><a class="ad-model" href="./gin.html"><span><strong>GIN</strong><small>对邻域求和，结合自身特征，比较不同邻域的可区分性。</small></span><i aria-hidden="true"></i></a></li></ul></section><section class="ad-block" data-catalog-group="images" aria-labelledby="ad-images"><div class="ad-section-head"><h2 id="ad-images">图像卷积与分割</h2><span>2 个模型</span></div><ul class="ad-grid"><li data-catalog-model="unet" data-keywords="u net unet 图像分割 编码器 解码器 跳连 unet"><a class="ad-model" href="./unet.html"><span><strong>U-Net</strong><small>沿编码、跳跃连接和解码路径追踪像素与特征图尺寸。</small></span><i aria-hidden="true"></i></a></li><li data-catalog-model="deformable-convnets" data-keywords="deformable convolutional networks deformable convnet dcn dcnv1 dcnv2 可变形卷积 形变卷积 双线性插值 deformable-convnets"><a class="ad-model" href="./deformable-convnets.html"><span><strong>Deformable ConvNets</strong><small>学习卷积采样偏移，通过双线性插值读取非整数位置。</small></span><i aria-hidden="true"></i></a></li></ul></section><section class="ad-block" data-catalog-group="sequences" aria-labelledby="ad-sequences"><div class="ad-section-head"><h2 id="ad-sequences">序列模型</h2><span>2 个模型</span></div><ul class="ad-grid"><li data-catalog-model="lstm" data-keywords="long short term memory 长短期记忆 门控 循环神经网络 rnn lstm"><a class="ad-model" href="./lstm.html"><span><strong>LSTM</strong><small>逐时间步追踪输入门、遗忘门、输出门与细胞状态。</small></span><i aria-hidden="true"></i></a></li><li data-catalog-model="gru" data-keywords="gated recurrent unit 门控循环单元 更新门 重置门 循环神经网络 rnn gru"><a class="ad-model" href="./gru.html"><span><strong>GRU</strong><small>用重置门与更新门融合候选状态和上一时刻的记忆。</small></span><i aria-hidden="true"></i></a></li></ul></section><section class="ad-block" data-catalog-group="generative" aria-labelledby="ad-generative"><div class="ad-section-head"><h2 id="ad-generative">生成模型</h2><span>3 个模型</span></div><ul class="ad-grid"><li data-catalog-model="vae" data-keywords="variational autoencoder 变分自编码器 潜变量 重参数化 KL vae"><a class="ad-model" href="./vae.html"><span><strong>VAE</strong><small>编码分布参数，通过重参数化采样追踪重建与生成。</small></span><i aria-hidden="true"></i></a></li><li data-catalog-model="gan" data-keywords="generative adversarial network 生成对抗网络 对抗学习 鉴别器 判别器 gan"><a class="ad-model" href="./gan.html"><span><strong>GAN</strong><small>分别追踪生成器、判别器如何更新，以及生成时的数据路径。</small></span><i aria-hidden="true"></i></a></li><li data-catalog-model="ddpm" data-keywords="denoising diffusion probabilistic models 去噪扩散概率模型 生成扩散 去噪 diffusion ddpm"><a class="ad-model" href="./ddpm.html"><span><strong>DDPM</strong><small>按时间步比较前向加噪、噪声预测与反向采样。</small></span><i aria-hidden="true"></i></a></li></ul></section></div></main><script>(() => {
+  for(const menu of document.querySelectorAll("details[data-atlas-switch]")){
+    const trigger=menu.querySelector("summary");
+    menu.addEventListener("keydown",event=>{
+      if(!menu.open || event.key!=="Escape")return;
+      event.preventDefault();menu.open=false;trigger.focus({preventScroll:true});
+    });
+    document.addEventListener("pointerdown",event=>{if(menu.open&&!menu.contains(event.target))menu.open=false;});
+    document.addEventListener("focusin",event=>{if(menu.open&&!menu.contains(event.target))menu.open=false;});
+    window.addEventListener("pagehide",()=>{menu.open=false;});
+  }
+  const root=document.querySelector("[data-model-catalog]");
+  if(!root)return;
+  const form=root.querySelector(".ad-tools"),query=form.querySelector("[name=q]"),
+    topic=form.querySelector("[name=group]"),status=root.querySelector(".ad-summary"),
+    noResults=root.querySelector(".ad-empty"),clear=root.querySelector(".ad-reset");
+  const sections=[...root.querySelectorAll("[data-catalog-group]")];
+  const compact=value=>String(value).normalize("NFKC").toLowerCase().replace(/[^a-z0-9+\u3400-\u9fff]/gu,"");
+  const rows=new Map(sections.map(section=>[section,[...section.querySelectorAll("[data-catalog-model]")].map(row=>
+    [row,compact(row.innerText+" "+row.dataset.keywords+" "+section.querySelector("h2").textContent)])]));
+  function draw(){
+    const terms=query.value.trim().split(/\s+/u).filter(Boolean).map(compact).filter(Boolean);
+    let total=0;
+    for(const section of sections){
+      const selected=topic.value==="all"||topic.value===section.dataset.catalogGroup;
+      let subtotal=0;
+      for(const [row,words] of rows.get(section)){
+        const matched=selected&&terms.every(term=>words.includes(term));row.hidden=!matched;
+        if(matched)subtotal++;
+      }
+      section.hidden=subtotal===0;section.querySelector(".ad-section-head span").textContent=subtotal+" 个模型";
+      total+=subtotal;
+    }
+    status.textContent=(query.value.trim()||topic.value!=="all"?"找到 ":"共 ")+total+" 个模型";
+    noResults.hidden=total!==0;
+  }
+  function fromUrl(){
+    const url=new URL(location.href);
+    query.value=url.searchParams.get("q")||"";
+    const group=url.searchParams.get("group");
+    topic.value=[...topic.options].some(o=>o.value===group)?group:"all";
+    draw();
+  }
+  function change(){
+    const url=new URL(location.href);
+    const q=query.value.trim();if(q)url.searchParams.set("q",q);else url.searchParams.delete("q");
+    if(topic.value!=="all")url.searchParams.set("group",topic.value);else url.searchParams.delete("group");
+    try{if(url.href!==location.href)history.replaceState(history.state,"",url);}catch{}
+    draw();
+  }
+  query.addEventListener("input",e=>{if(!e.isComposing)change();});
+  query.addEventListener("compositionend",change);topic.addEventListener("change",change);
+  clear.addEventListener("click",()=>{query.value="";topic.value="all";change();query.focus();});
+  form.addEventListener("submit",e=>{e.preventDefault();change();});
+  window.addEventListener("popstate",fromUrl);
+  form.hidden=false;fromUrl();
+})();</script></body></html>

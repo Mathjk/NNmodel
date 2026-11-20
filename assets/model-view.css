@@ -1,0 +1,313 @@
+
+.atlas-workbench {--u:var(--font-size-base);--active:var(--viz-series-1);--ink:var(--foreground);--second:var(--muted-foreground);--wire:color-mix(in srgb,var(--foreground) 42%,var(--background));--fine:color-mix(in srgb,var(--foreground) 19%,var(--background));--wash:color-mix(in srgb,var(--active) 13%,var(--background));container-type:inline-size}
+.atlas-workbench .intro{margin-block:calc(.35 * var(--u)) var(--u)}
+.atlas-workbench .route-info{margin-block:calc(.65 * var(--u)) 0}
+.atlas-workbench svg{display:block;width:100%}
+.atlas-workbench .flow{margin-block:calc(.45 * var(--u))}
+.atlas-workbench hr{margin-block:var(--u)}
+.atlas-workbench .nav{flex-wrap:wrap}
+.atlas-workbench .op{display:grid;grid-template-columns:minmax(185px,.85fr) minmax(0,1.25fr);gap:calc(1.25 * var(--u));align-items:center;margin-top:var(--u)}
+.atlas-workbench .op figure{margin:0;min-width:0;text-align:center}
+.atlas-workbench .math{display:grid;gap:calc(.42 * var(--u));margin-block:calc(.65 * var(--u));min-width:0}
+.atlas-workbench math{font-family:"Cambria Math","STIX Two Math",math;color:var(--foreground);max-width:100%}
+.atlas-workbench svg text{fill:var(--ink)}
+.atlas-workbench svg .muted{fill:var(--second)}
+.atlas-workbench .op-action{margin-top:calc(.55 * var(--u))}
+.atlas-workbench .op-title{margin-bottom:calc(.4 * var(--u))}
+.atlas-workbench footer{margin-top:calc(.8 * var(--u))}
+.atlas-workbench [hidden]{display:none}
+@container (max-width: 540px){.atlas-workbench .op{grid-template-columns:1fr}.atlas-workbench figure{width:min(260px,100%);justify-self:center}}
+.atlas-workbench .rx-map {--route-ink:var(--foreground);--route-line:color-mix(in srgb,var(--foreground) 46%,var(--background));--route-light:color-mix(in srgb,var(--foreground) 21%,var(--background));--route-key:var(--viz-series-1);--route-wash:color-mix(in srgb,var(--route-key) 10%,var(--background));--sp:var(--font-size-base);margin-block:calc(.65 * var(--sp)) var(--sp)}
+.atlas-workbench .rx-toolbar {display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap}
+.atlas-workbench .rx-group {display:flex;align-items:center;gap:.35em;flex-wrap:wrap}
+.atlas-workbench .rx-pct {min-width:3em;text-align:center;font-variant-numeric:tabular-nums}
+.atlas-workbench .rx-legend {margin-block:.65em .25em}
+.atlas-workbench .rx-pan {width:100%;overflow:hidden;overscroll-behavior:contain;position:relative}
+.atlas-workbench .rx-pan.is-zoom {overflow:auto;cursor:grab}
+.atlas-workbench .rx-pan.is-drag {cursor:grabbing;user-select:none}
+.atlas-workbench .rx-paper {position:absolute;left:0;top:0;transform-origin:top left}
+.atlas-workbench .rx-sheetspace {position:relative;overflow:clip}
+.atlas-workbench .rx-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(1.6 * var(--sp));align-items:stretch}
+.atlas-workbench .rx-lane {min-width:0;display:flex;flex-direction:column}
+.atlas-workbench .rx-grid .rx-link {flex:1 0 auto}
+.atlas-workbench .rx-link>.rx-detail {align-self:center}
+.atlas-workbench .rx-node {display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:.4em;align-items:center;padding-block:.33em;scroll-margin:2em}
+.atlas-workbench .rx-glyph {width:32px;height:34px;display:block}
+.atlas-workbench .rx-node-name {display:flex;align-items:baseline;gap:.48em;flex-wrap:wrap}
+.atlas-workbench .rx-id {font-family:"Cambria Math",math;font-style:italic;font-weight:500}
+.atlas-workbench .rx-shape {font-family:ui-monospace,Consolas,"Microsoft YaHei",monospace;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.atlas-workbench .rx-value {margin-top:.12em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.atlas-workbench .rx-highlight {background:var(--route-wash)}
+.atlas-workbench .rx-link {display:grid;grid-template-columns:34px minmax(0,1fr);gap:.4em;position:relative}
+.atlas-workbench .rx-shaft {position:relative;min-height:2.8em}
+.atlas-workbench .rx-shaft svg {height:100%;width:18px;position:absolute;left:7px;top:0}
+.atlas-workbench .rx-detail {min-width:0;padding-block:.2em .32em}
+.atlas-workbench .rx-detail summary {display:block;list-style:none;cursor:pointer;max-width:100%;color:var(--foreground)}
+.atlas-workbench .rx-detail summary::-webkit-details-marker {display:none}
+.atlas-workbench .rx-detail summary::after,.atlas-workbench .rx-detail summary::before {content:none}
+.atlas-workbench .rx-opname {display:inline-flex;align-items:center;gap:.45em}
+.atlas-workbench .rx-caret {font-family:system-ui;font-weight:500;color:var(--muted-foreground)}
+.atlas-workbench details[open] .rx-caret {transform:rotate(90deg)}
+.atlas-workbench .rx-equation {display:block;max-width:100%;min-width:0;overflow-wrap:anywhere;margin-top:.14em}
+.atlas-workbench .rx-equation math {font-family:"Cambria Math","STIX Two Math",math;color:var(--foreground);max-width:100%}
+.atlas-workbench .rx-longmath {display:flex;flex-wrap:wrap;align-items:baseline;gap:.15em}
+.atlas-workbench .rx-explain {padding-block:.45em .25em;display:grid;gap:.4em;min-width:0}
+.atlas-workbench .rx-explain p {margin:0}
+.atlas-workbench .rx-aside {margin-inline-end:.4em;font-weight:500}
+.atlas-workbench .rx-feeds {display:flex;gap:.35em;align-items:baseline;flex-wrap:wrap;margin-top:.16em}
+.atlas-workbench .rx-turn {position:relative;padding-top:23px}
+.atlas-workbench .rx-turn svg {display:block;width:100%;height:23px;position:absolute;left:0;top:0;pointer-events:none}
+.atlas-workbench .rx-turn .rx-detail {margin-left:clamp(16px,10%,88px);max-width:calc(100% - 32px)}
+.atlas-workbench .rx-sidehint {margin-block:.15em 0}
+.atlas-workbench .rx-lab-controls {display:grid;grid-template-columns:minmax(150px,1fr) auto;align-items:center;gap:.35em 1em;margin-block:.8em}
+.atlas-workbench .rx-lab-layout {display:grid;grid-template-columns:minmax(230px,1fr) minmax(240px,1fr);gap:1.1em;align-items:center;margin-block:.7em}
+.atlas-workbench .rx-lab-layout .rx-lab-controls {grid-template-columns:1fr}
+.atlas-workbench .rx-preview {margin:0;min-width:0}
+.atlas-workbench .rx-preview svg {display:block;width:100%}
+.atlas-workbench .rx-preview text {fill:var(--foreground);font-family:inherit}
+.atlas-workbench .rx-preview figcaption {text-align:center}
+.atlas-workbench .rx-preview [data-pick] {cursor:pointer}
+.atlas-workbench .rx-readout {margin-block:.5em .15em}
+.atlas-workbench .rx-info {margin:.35em 0}
+.atlas-workbench .rx-refback {margin-block:.35em}
+.atlas-workbench .rx-map [hidden] {display:none}
+.atlas-workbench .rx-marker-store {width:0;height:0;position:absolute;overflow:hidden}
+@container (max-width: 559px){.atlas-workbench .rx-lab-controls,.atlas-workbench .rx-lab-layout{grid-template-columns:1fr}.atlas-workbench .rx-grid{grid-template-columns:1fr}}
+
+
+.atlas-workbench .atlas-lesson, .atlas-workbench .atlas-hand { margin-block: calc(.9 * var(--font-size-base)) var(--font-size-base); min-width:0; }
+.atlas-workbench .atlas-lesson *, .atlas-workbench .atlas-hand * { box-sizing:border-box; }
+.atlas-workbench .lesson-controls { display:flex; align-items:end; flex-wrap:wrap; justify-content:space-between; gap:.55em 1em; margin-bottom:1em; }
+.atlas-workbench .lesson-picker { flex:1 1 220px; min-width:0; max-width:52em; }
+.atlas-workbench .lesson-picker select { width:100%; }
+.atlas-workbench .lesson-paging { display:flex; flex-wrap:wrap; align-items:center; gap:.5em; }
+.atlas-workbench .lesson-count { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.atlas-workbench .lesson-endpoints { display:grid; grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr); gap:.6em; align-items:center; margin:.6em 0 1.05em; }
+.atlas-workbench .lesson-endpoint { display:grid;grid-template-columns:34px minmax(0,1fr);gap:.65em;align-items:center;min-width:0; }
+.atlas-workbench .lesson-endpoint svg { width:32px;height:36px; }
+.atlas-workbench .lesson-variable {font-family:"Cambria Math",math;font-style:italic;margin-inline-end:.4em}
+.atlas-workbench .lesson-endpoint small { display:block; }
+.atlas-workbench .lesson-arrow {display:block;width:30px;height:15px;color:var(--muted-foreground)}
+.atlas-workbench .lesson-steps { list-style:none; margin:.75em 0 1em; padding:0; }
+.atlas-workbench .lesson-step {display:grid;grid-template-columns:minmax(145px,24%) minmax(0,1fr);gap:.75em 1.25em;position:relative;align-items:start;padding:.8em 0;}
+.atlas-workbench .lesson-step + .lesson-step {border-top:1px solid var(--border)}
+.atlas-workbench .lesson-step-head {min-width:0;display:grid;gap:.28em;align-content:start;}
+.atlas-workbench .lesson-step-title {margin:0;font-weight:500}
+.atlas-workbench .lesson-type {font-variant-numeric:tabular-nums; color:var(--muted-foreground);}
+.atlas-workbench .lesson-shape {font-family:ui-monospace,Consolas,"Microsoft YaHei",monospace;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.atlas-workbench .lesson-work {min-width:0;display:grid;gap:.38em;align-items:start}
+.atlas-workbench .lesson-work p,.atlas-workbench .lesson-notes p {margin:0}
+.atlas-workbench .lesson-equation {display:flex;flex-wrap:wrap;gap:.1em .25em;align-items:baseline;max-width:100%;min-width:0}
+.atlas-workbench .lesson-equation math {font-family:"Cambria Math","STIX Two Math",math;color:var(--foreground)}
+.atlas-workbench .lesson-matrix-scroll {display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding-block:.12em}
+.atlas-workbench .lesson-slice {margin-top:.12em}
+.atlas-workbench .lesson-slice>summary {display:list-item;color:var(--muted-foreground);width:fit-content}
+.atlas-workbench .slice-inner {display:grid;gap:.6em;margin-block:.5em .3em;min-width:0}
+.atlas-workbench .slice-inputs {display:flex;flex-wrap:wrap;align-items:end;gap:.35em .8em}
+.atlas-workbench .slice-inputs label {max-width:9em}
+.atlas-workbench .slice-array {max-width:100%;overflow-x:auto;min-width:0}
+.atlas-workbench .slice-brackets {width:max-content;border-inline:1.5px solid currentColor;position:relative;padding:0 .2em}
+.atlas-workbench .slice-brackets::before,.atlas-workbench .slice-brackets::after {content:"";position:absolute;width:.32em;top:0;bottom:0;border-block:1.5px solid currentColor}
+.atlas-workbench .slice-brackets::before{left:0}.atlas-workbench .slice-brackets::after{right:0}
+.atlas-workbench .slice-brackets table {width:auto;margin:0;border-collapse:separate;border-spacing:.15em}
+.atlas-workbench .slice-brackets td {padding:.05em .35em;text-align:center}
+.atlas-workbench .slice-picked {background:color-mix(in srgb,var(--viz-series-1) 17%,var(--background));text-decoration:underline}
+.atlas-workbench .lesson-hand-start {display:grid;gap:.55em}
+.atlas-workbench .lesson-hand-start h3,.atlas-workbench .lesson-hand-start p {margin:0}
+.atlas-workbench .hand-full-chain {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8em 1.4em;margin:.5em 0 .8em}
+.atlas-workbench .hand-full-chain>div {display:grid;min-width:0;gap:.3em}
+.atlas-workbench .lesson-notes {display:grid;gap:.8em;margin-block:.9em;}
+.atlas-workbench .lesson-notes h4,.atlas-workbench .lesson-props h4 {font-weight:500;margin:0 0 .25em}
+.atlas-workbench .lesson-links {display:flex;flex-wrap:wrap;align-items:baseline;gap:.4em 1em; margin-block:.65em 0}
+.atlas-workbench .lesson-hand-link {margin-block:.3em .8em}
+.atlas-workbench .lesson-edge-action {margin-top:.25em;justify-self:start}
+.atlas-workbench .lesson-inline-context {display:none}
+.atlas-workbench [data-reading="detail"] .lesson-inline-context {display:block}
+.atlas-workbench[data-reading="detail"] .module-title, .atlas-workbench[data-reading="detail"] .section-start, .atlas-workbench[data-reading="detail"]>.nav[role="tablist"], .atlas-workbench[data-reading="detail"]>section[role="tabpanel"], .atlas-workbench[data-reading="detail"]>hr,
+.atlas-workbench[data-reading="tnet"] .module-title, .atlas-workbench[data-reading="tnet"] .section-start, .atlas-workbench[data-reading="tnet"]>.nav[role="tablist"], .atlas-workbench[data-reading="tnet"]>section[role="tabpanel"], .atlas-workbench[data-reading="tnet"]>hr {display:none}
+.atlas-workbench .atlas-hand .lesson-return {margin-top:1em}
+@container (max-width:560px){
+  .atlas-workbench .hand-full-chain{grid-template-columns:1fr}
+  .atlas-workbench .lesson-step{grid-template-columns:minmax(105px,32%) minmax(0,1fr);gap:.65em}
+  .atlas-workbench .lesson-endpoint{grid-template-columns:1fr;gap:0}.atlas-workbench .lesson-endpoint svg{display:none}
+}
+@container (max-width:400px){
+  .atlas-workbench .lesson-step{grid-template-columns:1fr;padding-block:.7em;gap:.3em}
+  .atlas-workbench .lesson-step-head{grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:.15em .45em}
+  .atlas-workbench .lesson-shape{grid-column:1/-1}.atlas-workbench .lesson-type{grid-row:1;grid-column:2}
+}
+
+
+.atlas-workbench .lesson-index-link{display:inline-block;width:fit-content;max-width:100%;margin:.12em 0 .2em;padding:.2em .1em;text-decoration:underline;text-underline-offset:.17em}
+.atlas-workbench .atlas-index-view {margin:.8em 0 1.1em;min-width:0;scroll-margin-block-start:var(--atlas-scroll-gap,16px)}
+.atlas-workbench .index-back {width:fit-content;scroll-margin-block-start:var(--atlas-scroll-gap,16px)}
+.atlas-workbench .index-context {margin:.8em 0 .3em}
+.atlas-workbench .index-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:1.4em;margin-top:1em}
+.atlas-workbench .index-layout h4 {margin:0 0 .4em;font-weight:500}
+.atlas-workbench .index-layout .index-rule,.atlas-workbench .index-layout .slice-caption {margin:.6em 0 0}
+.atlas-workbench .index-layout .lesson-equation {max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.15em 0}
+.atlas-workbench .index-layout .slice-array {margin:.8em 0 .5em}
+.atlas-workbench .index-layout .slice-inputs {align-items:start}
+.atlas-workbench .index-layout .slice-inputs input {width:7em;max-width:100%}
+.atlas-workbench .atlas-inline-math {font-family:"Cambria Math","STIX Two Math",math;font-size:1em;color:inherit}
+.atlas-workbench .index-destination {scroll-margin-block:var(--atlas-scroll-gap,16px) 1em}
+.atlas-workbench .lesson-index-link:focus-visible,.atlas-workbench .index-back:focus-visible {outline:2px solid var(--ring);outline-offset:3px}
+@container (max-width:620px){.atlas-workbench .index-layout {grid-template-columns:1fr;gap:.8em}}
+@media (pointer:coarse){.atlas-workbench .lesson-index-link{min-height:44px;display:inline-flex;align-items:center}}
+
+
+
+/* atlas: readable feature and matrix regions */
+.atlas-workbench .rx-feeds {align-items:center;}
+.atlas-workbench .rx-feeds a {display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;max-width:100%;}
+.atlas-workbench .rx-group, .atlas-workbench .rx-lab-controls, .atlas-workbench .rx-lab-controls label, .atlas-workbench .lesson-picker, .atlas-workbench .op > *, .atlas-workbench .micro > * {min-width:0;max-width:100%;}
+.atlas-workbench .rx-toolbar .btn, .atlas-workbench .nav-link {height:auto;line-height:1.28572;}
+.atlas-workbench .op > div, .atlas-workbench .math, .atlas-workbench .math > div, .atlas-workbench .rules, .atlas-workbench .rules > div, .atlas-workbench .mathline {min-width:0;max-width:100%;}
+.atlas-workbench .math > div, .atlas-workbench .mathline {overflow-x:auto;overflow-y:hidden;}
+.atlas-workbench .math > div > math, .atlas-workbench .mathline > math {max-width:none;flex:none;}
+.atlas-workbench .index-layout > div, .atlas-workbench .index-layout .slice-inputs, .atlas-workbench .lesson-steps, .atlas-workbench .lesson-steps .lesson-step, .atlas-workbench .lesson-step-head > * {min-width:0;max-width:100%;}
+.atlas-workbench .lesson-work, .atlas-workbench .lesson-notes, .atlas-workbench .lesson-hand-start {grid-template-columns:minmax(0,1fr);}
+.atlas-workbench .lesson-work > *, .atlas-workbench .lesson-notes > div {min-width:0;max-width:100%;}
+.atlas-workbench .lesson-work p, .atlas-workbench .lesson-notes p, .atlas-workbench .lesson-hand-start p, .atlas-workbench .tnet-matrix-lab p {overflow-wrap:anywhere;overflow-x:auto;overflow-y:hidden;max-width:100%;}
+.atlas-workbench .lesson-equation {overflow-x:auto;overflow-y:hidden;}
+.atlas-workbench .lesson-equation > math {flex:none;max-width:none;}
+.atlas-workbench .rx-link .rx-equation, .atlas-workbench .rx-turn .rx-equation, .atlas-workbench .rx-explain > p {max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.atlas-workbench .rx-paper .rx-equation > math {max-width:none;flex:none;}
+.atlas-workbench .lesson-return, .atlas-workbench .lesson-hand-link, .atlas-workbench .lesson-edge-action {white-space:normal;overflow-wrap:anywhere;max-width:100%;height:auto;}
+.atlas-workbench .tnet-matrix-lab .tn-dataset {min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.atlas-workbench .tnet-matrix-lab .tn-matrix {max-width:none;}
+.atlas-workbench .tnet-matrix-lab .tn-terms, .atlas-workbench .tnet-matrix-lab details, .atlas-workbench .tnet-matrix-lab .tn-note > div,
+.atlas-workbench .tnet-matrix-lab .tn-annotation {min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;}
+.atlas-workbench .tnet-matrix-lab .tn-terms > math {flex:none;max-width:none;}
+.atlas-workbench .hand-full-chain .lesson-equation {min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;}
+@media (pointer:coarse){
+ .atlas-workbench .rx-feeds a {min-width:44px;min-height:44px;}
+}
+@container(max-width:545px){
+ .atlas-workbench .op, .atlas-workbench .micro, .atlas-workbench .rx-lab-layout, .atlas-workbench .rx-lab-controls {grid-template-columns:minmax(0,1fr);}
+ .atlas-workbench .tnet-matrix-lab .tn-station[data-tn-station="z"] {grid-template-columns:minmax(0,1fr);}
+}
+@container(max-width:16em){
+ .atlas-workbench .tnet-matrix-lab .tn-station {grid-template-columns:minmax(0,1fr);gap:.2em;}
+ .atlas-workbench .tnet-matrix-lab .tn-station-name {display:flex;}
+ .atlas-workbench .tnet-matrix-lab .tn-annotation {grid-column:1;}
+}
+
+.atlas-workbench .rx-pan {overflow:visible;overscroll-behavior:auto;touch-action:auto;max-width:100%;min-width:0}
+.atlas-workbench .rx-pan.is-zoom {overflow:auto;overscroll-behavior:auto;touch-action:pan-x pan-y pinch-zoom}
+.atlas-workbench .rx-pan.is-stage-overview {overflow:clip;cursor:auto}
+.atlas-workbench .rx-pan.is-stage-overview .rx-sheetspace {position:absolute;top:0;left:0;visibility:hidden;pointer-events:none}
+.atlas-workbench .rx-stage-overview {max-width:100%;min-width:0;padding:.4rem 0 .6rem}
+.atlas-workbench .rx-stage-heading {display:flex;align-items:center;justify-content:space-between;gap:.7em;flex-wrap:wrap}
+.atlas-workbench .rx-stage-heading h3,.atlas-workbench .rx-stage-in {margin:0}
+.atlas-workbench .rx-stage-in {margin:.3em 0 .7em;color:var(--muted-foreground)}
+.atlas-workbench .rx-stage-list {display:grid;grid-template-columns:repeat(var(--stage-count,2),minmax(0,1fr));gap:.6rem .8rem;list-style:none;margin:0;padding:0}
+.atlas-workbench .rx-stage-list li {display:grid;min-width:0}
+.atlas-workbench .rx-stage-jump {font:inherit;color:var(--foreground);background:var(--background);border:1px solid var(--border);border-radius:.45em;display:grid;align-items:start;grid-template-columns:auto minmax(0,1fr);gap:.55em;padding:.65em;min-height:44px;text-align:start;width:100%}
+.atlas-workbench .rx-stage-jump:hover {background:var(--secondary);color:var(--foreground);border-color:var(--ring)}
+.atlas-workbench .rx-stage-jump:focus-visible {outline:2px solid var(--ring);outline-offset:2px}
+.atlas-workbench .rx-stage-number {font-variant-numeric:tabular-nums;color:var(--muted-foreground)}
+.atlas-workbench .rx-stage-lines {min-width:0;display:grid;gap:.18em}
+.atlas-workbench .rx-stage-shape {color:var(--muted-foreground);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.atlas-workbench .rx-stage-short .rx-stage-list {gap:.35rem}
+.atlas-workbench .rx-stage-short .rx-stage-jump {padding:.3em .45em}
+.atlas-workbench .rx-stage-short .rx-stage-heading,.atlas-workbench .rx-stage-short .rx-stage-in {margin-block:0}
+.atlas-workbench .rx-stage-condensed .rx-stage-shape,.atlas-workbench .rx-stage-condensed .rx-stage-input-name,.atlas-workbench .rx-stage-condensed .rx-stage-model{display:none}
+.atlas-workbench .rx-stage-condensed .rx-stage-list{gap:.35rem .5rem}
+.atlas-workbench .rx-stage-condensed .rx-stage-jump{padding:.25em .35em;gap:.3em}
+@media (forced-colors:active){.atlas-workbench .rx-stage-jump:focus-visible{outline:2px solid Highlight}}
+
+
+
+.atlas-workbench .rx-grid {
+  grid-template-areas: "down up" "turn turn";
+  row-gap: 0;
+}
+.atlas-workbench .rx-lane-down { grid-area: down; }
+.atlas-workbench .rx-lane-up { grid-area: up; flex-direction: column-reverse; }
+.atlas-workbench .rx-grid > .rx-turn { grid-area: turn; }
+.atlas-workbench .rx-node > .rx-refback { grid-column: 2; justify-self: start; }
+@media (forced-colors: active) {
+  .atlas-workbench :is(button, a[href], input, select, summary):focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+  }
+  .atlas-workbench .rx-highlight { outline: 1px dashed Highlight; }
+}
+
+
+.atlas-workbench>.model-version{margin:.36rem 0 .75rem;color:var(--muted-foreground)}
+.atlas-workbench .key-panel{display:grid;gap:.45rem;margin-top:.65rem;max-width:70rem}
+.atlas-workbench .key-panel h3,.atlas-workbench .key-panel p{margin:0}
+.atlas-workbench .key-panel .btn{justify-self:start}
+.atlas-workbench[data-reading=detail] .model-topics{display:none}
+.atlas-workbench .model-sources{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin:1rem 0}
+.atlas-workbench .trace-worked{margin:.7rem 0;min-width:0}
+.atlas-workbench .trace-worked summary{width:fit-content;cursor:pointer}
+.atlas-workbench .trace-worked label{display:block;max-width:40rem;margin:.6rem 0}
+.atlas-workbench .trace-inspector-text{display:grid;gap:.3em}
+.atlas-workbench .trace-inspector-text p{margin:0;overflow-wrap:anywhere}
+.atlas-workbench .trace-equation,.atlas-workbench .key-eq{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.15em 0}
+.atlas-workbench .atlas-line-legend{display:flex;justify-content:center;align-items:center;gap:.25em .85em;flex-wrap:wrap}
+.atlas-workbench .atlas-line-legend span{display:inline-flex;align-items:center;gap:.35em}
+.atlas-workbench .atlas-line-legend i{display:inline-block;width:1.35em;border-top:2px solid var(--trace-color)}
+.atlas-workbench .atlas-line-legend i[data-line="1"]{border-top-style:dashed}
+.atlas-workbench .atlas-line-legend i[data-line="2"]{border-top-style:dotted}
+.atlas-workbench [data-sample-op]{max-width:100%}
+.atlas-workbench .rx-stage-lines,.atlas-workbench .model-sources a{overflow-wrap:anywhere}
+.atlas-taskbar{display:flex;gap:.4rem 1.5rem;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.atlas-math-option{display:inline-flex;align-items:center;gap:.5em;color:var(--muted-foreground)}
+.atlas-math-option .form-select{width:auto}
+.atlas-math-feedback:empty{display:none}
+@media(pointer:coarse){.atlas-math-option .form-select{min-height:44px}}
+.atlas-workbench .trace-views{min-width:0;display:grid;gap:.7rem}
+.atlas-workbench .trace-views .rx-preview{width:100%;min-width:0;margin:0}
+.atlas-workbench .rx-lab-layout.has-two-drawings{grid-template-columns:minmax(0,1fr)}
+.atlas-workbench .has-two-drawings .trace-views{grid-template-columns:repeat(2,minmax(0,1fr))}
+.atlas-workbench .has-two-drawings .rx-lab-controls{grid-template-columns:minmax(160px,1fr) minmax(120px,auto)}
+@container(max-width:510px){.atlas-workbench .has-two-drawings .trace-views,.atlas-workbench .has-two-drawings .rx-lab-controls{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Keep each worked panel inside its column when an expression or a long
+   reference label has a larger intrinsic width than the phone screen. */
+.atlas-workbench .key-panel,
+.atlas-workbench .trace-inspector-text {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
+}
+.atlas-workbench .key-panel > *,
+.atlas-workbench .trace-worked,
+.atlas-workbench .trace-worked > *,
+.atlas-workbench .trace-inspector-text > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.atlas-workbench .key-panel p,
+.atlas-workbench .trace-inspector-text p {
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.atlas-workbench .lesson-links a,
+.atlas-workbench .model-sources a {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.atlas-workbench .key-panel .btn,
+.atlas-workbench .atlas-taskbar .btn {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.atlas-workbench .trace-equation > .rx-equation {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.atlas-workbench .trace-equation math,
+.atlas-workbench .key-eq math {flex: none;max-width: none;}

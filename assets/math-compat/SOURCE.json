@@ -1,0 +1,19 @@
+{
+  "mathjax": "3.2.2",
+  "runtime_origin": "https://registry.npmjs.org/mathjax/-/mathjax-3.2.2.tgz",
+  "mathjax_license": "Apache-2.0",
+  "stix_font": "https://raw.githubusercontent.com/stipub/stixfonts/744a22a4dd626cd14d75728aef34fc8ad7c85db0/fonts/static_otf_woff2/STIXTwoMath-Regular.woff2",
+  "cjk_font": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf",
+  "derived_glyphs": 391,
+  "outline_license": "SIL OFL-1.1",
+  "assets": {
+    "atlas-math-compat.js": "bd415b58b34d4333bcd0a9853932f3ee5030f0de9d18177507f512375017ed31",
+    "atlas-outline-data.js": "34b13e680e5453af3e049ca94e4e4a7b26164b39a7f8d971ac1bf3cc7e9727f5",
+    "MathJax-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "mathjax-mml-svg-3.2.2.js": "f6db1c8582ca54695c5f2c8d9f0f99d33102c2f20b1c80a49ab1ac605e030cdc",
+    "NotoSansCJK-OFL.txt": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2",
+    "STIX-OFL.txt": "0c8825913b60d858aacdb33c4ca6660a7d64b0d6464702efbb19313f5765861a"
+  },
+  "coverage": "19 architecture pages: fixed equations, prose notations and mathematical labels from both task experiments.",
+  "unicode_script_outlines": "For modifier letters absent from the donor cmaps, Unicode <sub>/<super> base outlines use the STIX Two Math script scale (70%) and MATH baseline shifts (-210/+360 units per 1000)."
+}
