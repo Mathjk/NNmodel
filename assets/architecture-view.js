@@ -107,12 +107,12 @@
     return '<span class="ar-dim">' + prose(text) + '</span>';
   }
 
-  function dataColumn(record, label, note = "") {
+  function flowDeck(record) {
     const tensors = record.tensors.map(([name, shape]) =>
       '<li><span>' + tensorName(name) + '</span>' + dimension(shape) + '</li>').join("");
-    return '<div class="ar-lane"><h4 class="ar-data-label">' + label + '</h4><ul class="ar-tensors">' + tensors + '</ul>' +
-      (note ? '<p class="ar-notes">' + prose(note) + '</p>' : '') +
-      '<p class="ar-output"><strong>输出</strong><span>' + tensorName(record.out[0]) + '</span>' + dimension(record.out[1]) + '</p></div>';
+    return '<div class="ar-flow"><section class="ar-flow-cell"><h4 class="ar-data-label">输入</h4><ul class="ar-tensors">' +
+      tensors + '</ul></section><section class="ar-flow-cell"><h4 class="ar-data-label">输出</h4><p class="ar-output"><span>' +
+      tensorName(record.out[0]) + '</span>' + dimension(record.out[1]) + '</p></section></div>';
   }
 
   function glyphRenderer(defs, formulas) {
@@ -143,20 +143,31 @@
     };
   }
 
-  function calculationColumn(record, label, formula) {
-    return '<div class="ar-lane"><h4 class="ar-calc-label">' + label + '</h4>' + formula(record.eq,true) +
-      '<p class="ar-field-label">参数与规模</p><p class="ar-weights">' + prose(record.weights) + '</p>' +
-      formula(record.wEq) + '</div>';
+  function calculationBody(record, formula) {
+    const equation = record.eq ? '<section class="ar-equation-panel"><h4 class="ar-calc-label">本层运算</h4>' +
+      formula(record.eq,true) + '</section>' : "";
+    const note = record.input || record.note;
+    return flowDeck(record) + equation + (note ? '<p class="ar-explanation">' + prose(note) + '</p>' : '') +
+      '<details class="ar-reading-disclosure"><summary>参数与规模</summary>' + formula(record.wEq) +
+      '<p class="ar-weights">' + prose(record.weights) + '</p></details>';
   }
 
-  function operationRow(op, index, key, formula) {
-    const n = index + 1;
-    return '<article class="ar-op" data-ar-op="' + n + '">' +
-      '<header class="ar-op-header"><span class="ar-number">' + n + '</span><h3 tabindex="-1">' + escape(op.name) +
-      '</h3><div class="ar-op-actions"><a href="' + address(key,"map/" + n) + '">图中定位</a>' +
-      '<a href="#modules/' + key + '/' + n + '">模块拆解</a></div></header>' +
-      '<div class="ar-dual">' + dataColumn(op,"输入数据",op.input) + calculationColumn(op,"本层运算",formula) + '</div>' +
-      '<details class="ar-substeps" data-ar-step-list="' + index + '"><summary>展开 ' + op.stepCount +
+  function operationCard(route, n, formula) {
+    const op = route.ops[n-1], key = route.key;
+    const adjacent = (direction, text) => {
+      const next = n + direction;
+      return next > 0 && next <= route.ops.length
+        ? '<a' + (direction < 0 ? ' data-ar-step-prev' : ' data-ar-step-next') + ' href="' + address(key,"op/" + next) + '">' + text + '</a>'
+        : '<button type="button" disabled>' + text + '</button>';
+    };
+    return '<article class="ar-op ar-current ar-reading-card" data-ar-op="' + n + '">' +
+      '<header class="ar-read-head"><p class="ar-position">第 ' + n + ' 步，共 ' + route.ops.length + ' 步</p>' +
+      '<nav class="ar-step-turns" aria-label="相邻运算">' + adjacent(-1,"上一步") + adjacent(1,"下一步") + '</nav>' +
+      '<h3 tabindex="-1">' + escape(op.name) + '</h3></header>' +
+      '<nav class="ar-op-actions" aria-label="步骤相关视图"><a data-ar-locate href="' + address(key,"map/" + n) + '">图中定位</a>' +
+      '<a href="#modules/' + key + '/' + n + '">模块拆解</a><a href="#lab/' + key + '">数值实验</a></nav>' +
+      calculationBody(op,formula) +
+      '<details class="ar-substeps ar-reading-disclosure" data-ar-step-list="' + (n-1) + '"><summary>展开 ' + op.stepCount +
       ' 个计算子步</summary><div class="ar-step-body"></div></details></article>';
   }
 
@@ -184,14 +195,20 @@
       pairs.get(key).push(index+1);
     });
 
+    const parsedIndex = value => {
+      const n = Number(value);
+      return Number.isInteger(n) && n >= 1 && n <= route.links.length ? n : null;
+    };
     for (const edge of links) {
       const d = edge.dataset;
-      const index = pairs.get([d.from,d.to,d.kind].join("\t"))?.shift();
+      const explicit = parsedIndex(d.routeEdge);
+      const index = explicit ?? pairs.get([d.from,d.to,d.kind].join("\t"))?.shift();
       if (!index) continue;
       edge.dataset.arLink = index;
       edge.setAttribute("role","button");
       edge.setAttribute("tabindex","0");
       const wire = edge.querySelector(".map-wire");
+      if (!wire) continue;
       const guide = wire.cloneNode(false);
       guide.removeAttribute("marker-end");
       guide.removeAttribute("stroke-dasharray");
@@ -209,9 +226,37 @@
       })) pad.setAttribute(name,String(value));
       edge.append(pad);
     }
-    for (const label of panel.querySelectorAll(".ar-map-scroll [data-link-label]")) {
-      label.dataset.arLink = Number(label.dataset.linkLabel)+1;
+    for (const label of panel.querySelectorAll(".ar-map-scroll :is([data-link-label],.map-edge-label[data-route-edge])")) {
+      const index = parsedIndex(label.dataset.routeEdge) ?? parsedIndex(Number(label.dataset.linkLabel)+1);
+      if (index) label.dataset.arLink = index;
     }
+  }
+
+  function nodesForOperation(route, n) {
+    return route.nodes.filter(node => node[5] > 0 && node[5] <= n && node[6] >= n)
+      .sort((a,b) => (a[6]-a[5])-(b[6]-b[5]));
+  }
+
+  function readingGroups(route) {
+    const groups = route.design?.groups;
+    if (Array.isArray(groups) && groups.length &&
+        groups.every(({label,first,last},i) => label && Number.isInteger(first) &&
+          Number.isInteger(last) && first === (i ? groups[i-1].last+1 : 1) && first <= last) &&
+        groups.at(-1).last === route.ops.length) return groups;
+    const fallback = [];
+    route.ops.forEach((op,i) => {
+      const n = i+1, node = nodesForOperation(route,n)[0];
+      const key = node ? node[0] : "op/"+n;
+      const previous = fallback.at(-1);
+      if (previous?.key === key) previous.last = n;
+      else fallback.push({key,label:node?.[3] || op.name,first:n,last:n});
+    });
+    return fallback;
+  }
+
+  function graphViews(route) {
+    const views = (route.design?.views || []).filter(entry => entry.key !== "full" && entry.map);
+    return [...views,{key:"full",label:route.design?.fullLabel || "全流程",map:route.map,mini:route.mini}];
   }
 
   function create(host, onSelect, onFallback) {
@@ -227,6 +272,7 @@
     let activeKey = "", selection = "", revision = 0, active = false;
     let view = null, failure = "", zoom = 1, zoomMode = "reading", lastSelection = null;
     let formulaFrame = 0;
+    const narrow = matchMedia("(max-width:760px)");
 
     function get(path) {return panel.querySelector(path);}
 
@@ -266,54 +312,98 @@
       get('[data-ar-zoom="minus"]').disabled = zoom <= .12;
     }
 
-    function buildMarkup(route) {
+    function buildMarkup(route, views, groups) {
       // Source geometry, tensors and MathML come from the approved review data.
       const asset = config.routes[route.key];
       const option = (value, caption) => '<option value="' + escape(value) + '">' + escape(caption) + '</option>';
-      const stages = route.nodes.filter(node => node[5] > 0).map(node =>
-        '<a href="' + address(route.key,"stage/" + encodeURIComponent(node[0])) + '" data-ar-stage="' + escape(node[0]) +
-        '"><span>' + (node[5] === node[6] ? node[5] : node[5] + "–" + node[6]) + '</span> ' + escape(node[3]) + '</a>').join("");
+      const stageOptions = route.nodes.map(node => option(node[0],node[3])).join("");
+      const stageSelector = '<label class="ar-reader-select ar-node-selector"><span>图中节点</span><select data-ar-node-picker>' +
+        '<option value="">选择节点</option>' + stageOptions + '</select></label>';
+      const opOptions = groups.map(group => '<optgroup label="' + escape(group.label) + '">' +
+        route.ops.slice(group.first-1,group.last).map((op,i) => option(group.first+i,(group.first+i) + "　" + op.name)).join("") +
+        '</optgroup>').join("");
+      const flow = route.design?.flow;
+      const readGuide = route.design?.reading ? '<p class="ar-reading-guide">' + prose(route.design.reading) + '</p>' : '';
+      const graphSwitch = views.length > 1 ? '<div class="ar-view-switch" role="group" aria-label="网络图视图">' +
+        views.map(item => '<button type="button" data-ar-graph-view="' + escape(item.key) + '" aria-pressed="false">' +
+          escape(item.label) + '</button>').join("") + '</div>' : '';
+      const outerTitle = route.key === "training" ? "训练加噪与监督" : route.key === "generation" ? "反向采样流程" : "外层流程";
+      const outer = flow?.length ? '<details class="ar-outer-flow"><summary>' + outerTitle + '</summary><ol>' +
+        flow.map(item => {
+          const label = escape(item.label), text = prose(item.text);
+          const target = route.ops[Number(item.op)-1] ? '<a href="' + address(route.key,"op/" + Number(item.op)) + '">' + label + '</a>' : label;
+          return '<li><h4>' + target + '</h4><p>' + text + '</p></li>';
+        }).join("") + '</ol></details>' : '';
       return '<svg class="ar-glyph-library" aria-hidden="true" focusable="false"><defs></defs></svg>' +
         '<div class="ar-metadata"><div class="ar-heading"><p><strong>' + prose(route.meta) +
-        '</strong></p><a href="' + escape(asset.compare) + '">与 ' + escape(config.peer.name) + ' 对照</a></div><p>' + prose(route.axes) +
-        '</p></div><section class="ar-map-block"><div class="ar-heading"><h3>整网结构</h3>' +
+        '</strong></p><a href="' + escape(asset.compare) + '">与 ' + escape(config.peer.name) + ' 对照</a></div></div>' +
+        '<section class="ar-map-block"><div class="ar-heading ar-map-heading"><h3><button type="button" data-ar-toggle-map ' +
+        'aria-expanded="true" aria-controls="ar-map-content">整网结构 <i aria-hidden="true"></i></button></h3>' + graphSwitch +
+        '</div>' + readGuide +
+        '<div class="ar-map-content" id="ar-map-content">' +
         '<div class="ar-tools" role="group" aria-label="结构图缩放">' +
         '<button type="button" data-ar-zoom="minus" aria-label="缩小结构图">−</button><span class="ar-zoom-value"></span>' +
         '<button type="button" data-ar-zoom="plus" aria-label="放大结构图">+</button>' +
-        '<button type="button" data-ar-zoom="fit">全图</button><button type="button" data-ar-zoom="actual">原尺寸</button></div></div>' +
-        '<div class="ar-map-box"><div class="ar-minimap" aria-hidden="true"><span>全图轮廓</span>' + route.mini + '</div>' +
-        '<div class="ar-map-scroll" role="region" aria-label="完整网络结构" tabindex="0">' + route.map + '</div></div>' +
-        mapLegend(route.links) +
-        '<details class="ar-index"' + (matchMedia("(max-width:760px)").matches ? ' open' : '') +
-        '><summary>按架构阶段定位</summary><div class="ar-index-links">' + stages + '</div></details>' +
-        '<section class="ar-edge-info" aria-label="所选连接" hidden></section>' +
-        '<section class="ar-node-info" aria-label="图中当前模块"></section></section>' +
+        '<button type="button" data-ar-zoom="fit">全图</button><button type="button" data-ar-zoom="actual">原尺寸</button></div>' +
+        '<div class="ar-map-box"><div class="ar-minimap" aria-hidden="true"></div>' +
+        '<div class="ar-map-scroll" role="region" aria-label="完整网络结构" tabindex="0"></div></div>' +
+        '<div class="ar-current-legend"></div></div>' + outer + '</section>' +
+        '<section class="ar-reader" aria-label="逐层数据与运算"><aside class="ar-index" aria-label="运算索引">' +
+        '<div class="ar-rail-heading"><h3>逐层计算</h3><span>' + route.ops.length + ' 步</span></div>' +
+        '<label class="ar-reader-select"><span>选择运算</span><select data-ar-op-picker><option value="">选择计算步骤</option>' +
+        opOptions + '</select></label><nav class="ar-chapters" aria-label="计算阶段"></nav>' + stageSelector + '</aside>' +
+        '<div class="ar-reading-body"></div></section>' +
+        '<section class="ar-background"><details class="ar-guide"><summary>数据与记号约定</summary><p>' + prose(route.axes) + '</p></details>' +
         '<details class="ar-illustration"><summary>结构示意 · ' + escape(config.illustration.title) +
         '</summary><div class="ar-illustration-body"></div></details>' +
-        '<section class="ar-computations"><div class="ar-heading"><h3>逐层数据与运算</h3>' +
-        '<label><span class="ar-sr">跳到某个操作</span><select data-ar-op-picker><option value="">选择计算层</option>' +
-        route.ops.map((op,i) => option(i+1,(i+1) + "　" + op.name)).join("") + '</select></label></div>' +
-        '<div class="ar-ops"></div></section>' +
-        '<section class="ar-peer"><h3>与 ' + escape(config.peer.name) + ' 的结构差异</h3><p>' + prose(config.compare) +
-        '</p></section>' +
-        '<details class="ar-references"><summary>论文与作者实现</summary>' + sources(config.refs) + '</details>';
+        '<details class="ar-peer"><summary>与 ' + escape(config.peer.name) + ' 的结构差异</summary><p>' + prose(config.compare) +
+        '</p></details>' +
+        '<details class="ar-references"><summary>论文与作者实现</summary>' + sources(config.refs) + '</details></section>';
+    }
+
+    function setMapOpen(open) {
+      get("[data-ar-toggle-map]").setAttribute("aria-expanded", String(open));
+      get(".ar-map-content").hidden = !open;
+      if (open) resizeMap();
+    }
+
+    function switchGraph(key) {
+      const graph = view.views.find(item => item.key === key);
+      if (!graph) return;
+      const box = get(".ar-map-scroll");
+      view.graph = graph;
+      box.dataset.arGraph = key;
+      box.innerHTML = graph.map;
+      const mini = get(".ar-minimap");
+      mini.innerHTML = graph.mini ? "<span>全图轮廓</span>" + graph.mini : "";
+      mini.hidden = !graph.mini;
+      panel.querySelectorAll("[data-ar-graph-view]").forEach(button =>
+        button.setAttribute("aria-pressed",String(button.dataset.arGraphView === key))
+      );
+      attachConnections(panel,view.route);
+      const shown = [...box.querySelectorAll(".map-edge[data-ar-link]")].map(edge =>
+        view.route.links[Number(edge.dataset.arLink)-1]
+      );
+      get(".ar-current-legend").innerHTML = mapLegend(shown.length ? shown : view.route.links);
+      zoomMode = "reading";
+      box.scrollLeft = 0;
+      resizeMap();
+      if (view.choice) markSelection(view.choice);
     }
 
     function render(record) {
       const route = record.route;
-      panel.innerHTML = buildMarkup(route);
+      const views = graphViews(route), groups = readingGroups(route);
+      panel.innerHTML = buildMarkup(route,views,groups);
       const formulas = {items:{...record.math.items},defs:{...record.math.defs}};
       const formula = glyphRenderer(get(".ar-glyph-library defs"),formulas);
-      const current = {
+      view = {
         route, formulas, formula, nodes:new Map(route.nodes.map(node => [node[0],node])),
-        first:route.nodes.find(node => node[5] > 0), stepData:null
+        views, groups, graph:null, choice:null, renderedPart:null, stepData:null
       };
-      view = current;
-      get(".ar-ops").innerHTML = route.ops.map((op,i) => operationRow(op,i,route.key,formula)).join("");
-      attachConnections(panel,route);
-      zoomMode = "reading";
+      setMapOpen(!narrow.matches);
+      switchGraph(views[0].key);
       lastSelection = null;
-      resizeMap();
       locate(selection);
       syncFormulaFocus();
     }
@@ -361,14 +451,10 @@
       return address(activeKey,"stage/" + encodeURIComponent(node[0]));
     }
 
-    function nodeCard(node) {
+    function nodeCard(node, wire, index) {
       const {route,formula,nodes} = view;
       const [id,,,name,,first,last] = node;
-      const target = get(".ar-node-info");
-      if (target.dataset.arNode === id) return;
       const entry = route.nodeInfo[id];
-      const options = route.nodes.map(n => '<option value="' + escape(n[0]) + '"' +
-        (n[0] === id ? ' selected' : '') + '>' + escape(n[3]) + '</option>').join("");
       const operations = first > 0 ? '<div class="ar-jump-links"><strong>相关计算</strong> ' +
         Array.from({length:last-first+1},(_,i) => '<a href="' + address(activeKey,"op/" + (first+i)) +
           '">' + (first+i) + ' · ' + escape(route.ops[first+i-1].name) + '</a>').join("") + '</div>' : "";
@@ -379,72 +465,112 @@
         if (link[0] === id) outbound.push('<a href="' + address(activeKey,"edge/" + (i+1)) + '">' + text(link[1]) + '</a>');
       });
       const wireList = (w,label) => w.length ? '<div class="ar-jump-links"><strong>' + label + '</strong>' + w.join("") + '</div>' : "";
-      const connections = inbound.length || outbound.length ? '<details class="ar-connections"><summary>查看与上下游的连线</summary>' +
+      const connections = inbound.length || outbound.length ? '<details class="ar-connections ar-reading-disclosure"><summary>查看与上下游的连线</summary>' +
         wireList(inbound,"来自") + wireList(outbound,"送往") + '</details>' : "";
-      target.innerHTML = '<div class="ar-heading"><h3 tabindex="-1">' + escape(name) +
-        '</h3><label><span class="ar-sr">选择图中模块</span><select data-ar-node-picker>' + options +
-        '</select></label></div><div class="ar-dual">' + dataColumn(entry,"本模块读入") +
-        calculationColumn(entry,entry.source ? "输入或已有状态" : "本模块计算",formula) + '</div>' +
-        (entry.note ? '<p class="ar-reason">' + prose(entry.note) + '</p>' : '') + operations + connections;
-      target.dataset.arNode = id;
-      syncFormulaFocus();
+      const actions = '<nav class="ar-op-actions" aria-label="节点相关视图"><button type="button" data-ar-locate>图中定位</button>' +
+        (first > 0 ? '<a href="#modules/' + activeKey + '/' + first + '">模块拆解</a>' : '') +
+        '<a href="#lab/' + activeKey + '">数值实验</a></nav>';
+      const interval = first ? '第 ' + first + (first === last ? '' : '–' + last) + ' 步' : "输入或已有状态";
+      const title = '<p class="ar-position">' + interval + '</p><h3 tabindex="-1">' + escape(name) + '</h3>';
+      const body = actions + calculationBody(entry,formula) + operations + connections;
+      if (!wire) return '<article class="ar-node-info ar-reading-card" data-ar-node="' + escape(id) + '" aria-label="图中当前模块">' +
+        '<header class="ar-read-head">' + title + '</header>' + body + '</article>';
+      const source = nodes.get(wire[0]);
+      const [outName,shape] = route.nodeInfo[source[0]].out;
+      const href = stage => '<a href="' + nodeAddress(stage) + '">' + escape(stage[3]) + '</a>';
+      return '<article class="ar-edge-info ar-reading-card" data-ar-edge="' + index + '" aria-label="所选连接">' +
+        '<header class="ar-read-head"><p class="ar-position">' + types[wire[3]] + '</p><h3 tabindex="-1">' +
+        escape(wire[2]) + '</h3></header><div class="ar-edge-path"><p>' + href(source) + ' → ' + href(node) +
+        '</p><p>来源节点的输出　' + tensorName(outName) + '　' + dimension(shape) + '</p></div>' +
+        '<section class="ar-node-info" data-ar-node="' + escape(id) + '" aria-label="连接目标模块"><header class="ar-read-head">' +
+        title + '</header>' + body + '</section></article>';
+    }
+
+    function updateRail(choice) {
+      const {route,groups} = view;
+      const activeOp = choice.operation || choice.node?.[5];
+      const links = groups.map(group => {
+        const isActive = activeOp >= group.first && activeOp <= group.last;
+        const range = group.first + (group.first === group.last ? '' : '–' + group.last);
+        const steps = isActive && group.first < group.last ? '<ul class="ar-rail-steps">' +
+          route.ops.slice(group.first-1,group.last).map((op,i) => {
+            const n = group.first+i, current = choice.operation === n ? ' aria-current="step"' : '';
+            return '<li><a href="' + address(route.key,"op/" + n) + '"' + current + '><span>' + n + '</span>' +
+              escape(op.name) + '</a></li>';
+          }).join("") + '</ul>' : '';
+        const selected = isActive ? (choice.operation && group.first === group.last ? ' aria-current="step"' : ' aria-current="location"') : '';
+        return '<li><a class="ar-chapter" href="' + address(route.key,"op/" + group.first) + '"' + selected + '>' +
+          '<span>' + escape(group.label) + '</span><small>' + range + '</small></a>' + steps + '</li>';
+      }).join("");
+      get(".ar-chapters").innerHTML = '<ul>' + links + '</ul>';
+      get("[data-ar-op-picker]").value = choice.operation || "";
+      get("[data-ar-node-picker]").value = choice.operation ? "" : choice.node?.[0] || "";
+    }
+
+    function markSelection(choice) {
+      const ids = new Set(choice.stages.length ? choice.stages.map(n => n[0]) : [choice.node?.[0]]);
+      get(".ar-map-scroll").querySelectorAll(".map-node").forEach(node => {
+        const marked = ids.has(node.dataset.node);
+        node.classList.toggle("ar-current",marked);
+        if (node.hasAttribute("tabindex")) {
+          if (marked) node.setAttribute("aria-current","true");
+          else node.removeAttribute("aria-current");
+        }
+      });
+      get(".ar-map-scroll").querySelectorAll(".map-edge[data-ar-link]").forEach(edge =>
+        edge.classList.toggle("ar-active-edge",Boolean(choice.wire) && Number(edge.dataset.arLink) === choice.index)
+      );
+    }
+
+    function focusMap(choice) {
+      setMapOpen(true);
+      function marker() {
+        const box = get(".ar-map-scroll");
+        if (choice.wire) return box.querySelector('.map-edge[data-ar-link="' + choice.index + '"]');
+        const candidates = [...box.querySelectorAll(".map-node.ar-current")];
+        return candidates.find(g => g.dataset.node === choice.node?.[0]) || candidates[0];
+      }
+      let target = marker();
+      if (!target && view.graph.key !== "full") {
+        switchGraph("full");
+        target = marker();
+      }
+      const scroll = get(".ar-map-scroll");
+      if (target) {
+        const rect = target.getBoundingClientRect(), frame = scroll.getBoundingClientRect();
+        scroll.scrollLeft += rect.left + rect.width/2 - frame.left - frame.width/2;
+      }
+      measureNavigation(get(".ar-map-block"),target || scroll);
     }
 
     function locate(part) {
       if (!view || lastSelection === part) return;
       lastSelection = part;
-      const {route,nodes,first} = view;
+      const {route,nodes,formula} = view;
       const [kind, encoded] = part.split("/");
       const target = encoded ? decodeURIComponent(encoded) : "";
       const n = Number(target);
       const wire = kind === "edge" ? route.links[n-1] : null;
-      const operation = (kind === "op" || kind === "map") && route.ops[n-1] ? n : 0;
-      const stages = operation ? route.nodes.filter(node => node[5] > 0 && node[5] <= n && node[6] >= n) : [];
       const stage = kind === "stage" ? nodes.get(target) : null;
-      const node = wire ? nodes.get(wire[1]) : stage || stages.at(-1) || first;
-      const edgeCard = get(".ar-edge-info");
-      edgeCard.hidden = !wire;
-      if (wire) {
-        const source = nodes.get(wire[0]);
-        const [name,shape] = route.nodeInfo[source[0]].out;
-        const href = entry => '<a href="' + nodeAddress(entry) + '">' + escape(entry[3]) + '</a>';
-        edgeCard.innerHTML = '<h3 tabindex="-1">' + escape(wire[2]) + '</h3><p>' + types[wire[3]] +
-          '　' + href(source) + ' → ' + href(node) + '</p><p class="ar-notes">来源节点的输出　' +
-          prose(name) + '　' + dimension(shape) + '</p>';
-        edgeCard.dataset.arEdge = String(n);
-      } else {
-        delete edgeCard.dataset.arEdge;
+      const operation = wire || stage ? 0 : (kind === "op" || kind === "map") && route.ops[n-1] ? n : 1;
+      const stages = operation ? nodesForOperation(route,operation) : [];
+      const node = wire ? nodes.get(wire[1]) : stage || stages[0];
+      const choice = {wire,index:n,operation,stages,node};
+      view.choice = choice;
+      const card = wire ? "edge/" + n : stage ? "stage/" + target : "op/" + operation;
+      if (view.renderedPart !== card) {
+        get(".ar-reading-body").innerHTML = operation
+          ? operationCard(route,operation,formula)
+          : nodeCard(node,wire,n);
+        view.renderedPart = card;
+        updateRail(choice);
+        syncFormulaFocus();
       }
-      const selected = new Set(stages.length ? stages.map(s => s[0]) : node ? [node[0]] : []);
-      for (const g of panel.querySelectorAll(".map-node")) {
-        const marked = selected.has(g.dataset.node);
-        g.classList.toggle("ar-current",marked);
-        if (g.hasAttribute("tabindex")) {
-          if (marked) g.setAttribute("aria-current","true");
-          else g.removeAttribute("aria-current");
-        }
-      }
-      panel.querySelectorAll(".map-edge[data-ar-link]").forEach(g => {
-        g.classList.toggle("ar-active-edge",!!wire && Number(g.dataset.arLink) === n);
-      });
-      panel.querySelectorAll("[data-ar-stage]").forEach(a => a.classList.toggle("ar-current",a.dataset.arStage === node?.[0]));
-      panel.querySelectorAll("[data-ar-op]").forEach(a => a.classList.toggle("ar-current",Number(a.dataset.arOp) === operation));
-      get("[data-ar-op-picker]").value = operation || "";
-      if (node) nodeCard(node);
-
-      if (wire) measureNavigation(edgeCard,edgeCard.querySelector("h3"));
-      else if (stage) measureNavigation(get(".ar-node-info"),get(".ar-node-info h3"));
-      else if (kind === "op" && operation) {
-        const row = get('[data-ar-op="' + operation + '"]');
-        measureNavigation(row,row.querySelector("h3"));
-      } else if (kind === "map" && operation) {
-        const map = get(".ar-map-scroll");
-        const glyph = [...map.querySelectorAll(".map-node")].find(x => x.dataset.node === node?.[0]);
-        if (glyph) {
-          const r = glyph.getBoundingClientRect(), b = map.getBoundingClientRect();
-          map.scrollLeft += r.left + r.width/2 - b.left - b.width/2;
-        }
-        measureNavigation(get(".ar-map-block"),glyph);
+      markSelection(choice);
+      if (kind === "map" && route.ops[n-1]) focusMap(choice);
+      else if (part && (wire || stage || kind === "op" && route.ops[n-1])) {
+        const reader = get(".ar-reading-card");
+        measureNavigation(reader,reader.querySelector("h3"));
       }
     }
 
@@ -483,7 +609,10 @@
       const edge = element.closest(".ar-map-scroll [data-ar-link]");
       if (edge) return "edge/" + edge.dataset.arLink;
       const node = element.closest(".ar-map-scroll .map-node");
-      return node ? "stage/" + encodeURIComponent(node.dataset.node) : "";
+      if (!node || !view) return "";
+      if (view.nodes.has(node.dataset.node)) return "stage/" + encodeURIComponent(node.dataset.node);
+      const n = Number(node.dataset.start);
+      return view.route.ops[n-1] ? "op/" + n : "";
     }
 
     function selectPart(part) {
@@ -493,6 +622,20 @@
 
     panel.addEventListener("click", event => {
       const el = event.target;
+      const graphView = el.closest("[data-ar-graph-view]");
+      if (graphView && view) {
+        setMapOpen(true);
+        if (view.graph.key !== graphView.dataset.arGraphView) switchGraph(graphView.dataset.arGraphView);
+        return;
+      }
+      if (el.closest("[data-ar-toggle-map]") && view) {
+        setMapOpen(get(".ar-map-content").hidden);
+        return;
+      }
+      if (el.closest("button[data-ar-locate]") && view?.choice) {
+        focusMap(view.choice);
+        return;
+      }
       const zoomButton = el.closest("[data-ar-zoom]");
       if (zoomButton) {
         const mode = zoomButton.dataset.arZoom;
@@ -544,13 +687,14 @@
 
     panel.addEventListener("change", event => {
       const el = event.target;
-      if (el.matches("[data-ar-node-picker]")) selectPart("stage/" + encodeURIComponent(el.value));
+      if (el.matches("[data-ar-node-picker]") && el.value) selectPart("stage/" + encodeURIComponent(el.value));
       if (el.matches("[data-ar-op-picker]") && el.value) selectPart("op/" + el.value);
     });
 
     panel.addEventListener("toggle", event => {
       if (event.target.matches(".ar-substeps")) showSteps(event.target);
       if (event.target.matches(".ar-illustration")) showIllustration(event.target);
+      if (event.target.matches(".ar-reading-disclosure")) syncFormulaFocus();
     }, true);
 
     new ResizeObserver(() => {resizeMap();syncFormulaFocus();}).observe(panel);
