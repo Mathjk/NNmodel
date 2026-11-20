@@ -60,6 +60,13 @@
 .ar-metadata strong{color:var(--ar-ink)}
 .ar-metadata .ar-heading{gap:.25rem .9rem;margin:0}
 .ar-metadata .ar-heading a{font-size:.93rem}
+.ar-terms{margin:.25rem 0 .42rem}
+.ar-workbench .ar-terms>summary{min-block-size:2.25rem}
+.ar-terms dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.55rem 1.1rem;margin:.25rem 0 .6rem}
+.ar-terms dl>div{min-inline-size:0;padding:.45rem 0;border-block-start:1px solid var(--ar-rule)}
+.ar-terms dt{display:flex;align-items:baseline;flex-wrap:wrap;gap:.16rem .56rem;overflow-wrap:anywhere}
+.ar-terms dt span{font-size:.86rem}
+.ar-terms dd{margin:.17rem 0 0;font-size:.92rem;overflow-wrap:anywhere}
 .ar-loading button{justify-self:start}
 .ar-workbench :is(.ar-map-block,.ar-reading-card){scroll-margin-block-start:var(--atlas-scroll-gap,1rem)}
 .ar-heading,.ar-tools,.ar-legend,.ar-sources,.ar-jump-links,.ar-step-title,.ar-op-actions,.ar-step-turns,.ar-view-switch {

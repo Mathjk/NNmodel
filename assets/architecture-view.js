@@ -107,6 +107,13 @@
     return '<span class="ar-dim">' + prose(text) + '</span>';
   }
 
+  function glossary(terms) {
+    if (!Array.isArray(terms) || !terms.length) return "";
+    return '<details class="ar-terms"><summary>术语中英对照</summary><dl>' +
+      terms.map(({zh,en,note}) => '<div><dt><strong>' + prose(zh) + '</strong><span lang="en">' +
+        escape(en) + '</span></dt><dd>' + prose(note) + '</dd></div>').join("") + '</dl></details>';
+  }
+
   function flowDeck(record) {
     const tensors = record.tensors.map(([name, shape]) =>
       '<li><span>' + tensorName(name) + '</span>' + dimension(shape) + '</li>').join("");
@@ -336,7 +343,8 @@
         }).join("") + '</ol></details>' : '';
       return '<svg class="ar-glyph-library" aria-hidden="true" focusable="false"><defs></defs></svg>' +
         '<div class="ar-metadata"><div class="ar-heading"><p><strong>' + prose(route.meta) +
-        '</strong></p><a href="' + escape(asset.compare) + '">与 ' + escape(config.peer.name) + ' 对照</a></div></div>' +
+        '</strong></p><a href="' + escape(asset.compare) + '">与 ' + escape(config.peer.name) + ' 对照</a></div>' +
+        glossary(route.design?.terms) + '</div>' +
         '<section class="ar-map-block"><div class="ar-heading ar-map-heading"><h3><button type="button" data-ar-toggle-map ' +
         'aria-expanded="true" aria-controls="ar-map-content">整网结构 <i aria-hidden="true"></i></button></h3>' + graphSwitch +
         '</div>' + readGuide +
